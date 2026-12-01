@@ -13,6 +13,8 @@ require('dotenv').config();
 
 const mongoose = require('mongoose');
 const Razorpay = require('razorpay');
+// Register the Customer model so Order.populate('customer') works in standalone scripts.
+require('../models/Customer.model');
 const Order = require('../models/Order.model');
 const productWebhook = require('../controllers/webhooks/product.webhook');
 
