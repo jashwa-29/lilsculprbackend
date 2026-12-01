@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const crypto = require('crypto');
 const Razorpay = require('razorpay');
+const Order = require('../models/Order.model');
 const workshopWebhook = require('../controllers/webhooks/workshop.webhook');
 const enrollmentWebhook = require('../controllers/webhooks/enrollment.webhook');
 const feeWebhook = require('../controllers/webhooks/fee.webhook');
@@ -108,22 +109,45 @@ router.post(
       const notes = payment.notes || refund?.notes || {};
       const flowType = notes.flowType;
 
+      // Fallback routing: Razorpay does not always include order-level notes/receipt
+      // in the payment entity. We store razorpayOrderId on shop orders, so use that
+      // to identify product payments when possible.
+      let matchedShopOrder = null;
+      if (payment.order_id) {
+        matchedShopOrder = await Order.findOne({ razorpayOrderId: payment.order_id })
+          .select('orderId razorpayOrderId razorpayPaymentId paymentStatus');
+      }
+      if (!matchedShopOrder && payment.id) {
+        matchedShopOrder = await Order.findOne({ razorpayPaymentId: payment.id })
+          .select('orderId razorpayOrderId razorpayPaymentId paymentStatus');
+      }
+
+      const isProductFlow =
+        flowType === 'product' ||
+        receipt.startsWith('product_') ||
+        !!matchedShopOrder;
+
+      // `order.paid` is another success event. Normalize it to payment.captured
+      // for idempotent finalizers.
+      const normalizedEventType =
+        eventType === 'order.paid' && payment ? 'payment.captured' : eventType;
+
       // Route to the correct handler
       let handled = false;
-      if (flowType === 'product' || receipt.startsWith('product_')) {
-        await productWebhook.handle(eventType, payment, refund);
+      if (isProductFlow) {
+        await productWebhook.handle(normalizedEventType, payment, refund);
         handled = true;
       } else if (flowType === 'workshop' || receipt.startsWith('workshop_') || notes.registrationId) {
-        await workshopWebhook.handle(eventType, payment, refund);
+        await workshopWebhook.handle(normalizedEventType, payment, refund);
         handled = true;
       } else if (flowType === 'enrollment' || receipt.startsWith('enroll_')) {
-        await enrollmentWebhook.handle(eventType, payment, refund);
+        await enrollmentWebhook.handle(normalizedEventType, payment, refund);
         handled = true;
       } else if (flowType === 'fee' || receipt.startsWith('fee_')) {
-        await feeWebhook.handle(eventType, payment, refund);
+        await feeWebhook.handle(normalizedEventType, payment, refund);
         handled = true;
       } else {
-        console.warn(`⚠️ Unroutable webhook. flowType=${flowType} receipt=${receipt} event=${eventType}`, notes);
+        console.warn(`⚠️ Unroutable webhook. flowType=${flowType} receipt=${receipt} event=${eventType} payment=${payment.id} order=${payment.order_id}`, notes);
         // Return 200 for truly unknown flows to avoid endless retries, but make it visible in logs.
       }
 
