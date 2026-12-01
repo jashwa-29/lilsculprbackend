@@ -1,10 +1,16 @@
 const express = require('express');
 const router = express.Router();
 const crypto = require('crypto');
+const Razorpay = require('razorpay');
 const workshopWebhook = require('../controllers/webhooks/workshop.webhook');
 const enrollmentWebhook = require('../controllers/webhooks/enrollment.webhook');
 const feeWebhook = require('../controllers/webhooks/fee.webhook');
 const productWebhook = require('../controllers/webhooks/product.webhook');
+
+const razorpay = new Razorpay({
+  key_id: process.env.RAZORPAY_KEY_ID,
+  key_secret: process.env.RAZORPAY_KEY_SECRET,
+});
 
 /**
  * Unified Razorpay webhook endpoint.
@@ -63,35 +69,59 @@ router.post(
       }
 
       const event = JSON.parse(rawBody.toString('utf8'));
-      const payment = event.payload?.payment?.entity;
       const eventType = event.event;
+      const paymentEntity = event.payload?.payment?.entity;
+      const refundEntity = event.payload?.refund?.entity;
+      const isRefundEvent = typeof eventType === 'string' && eventType.startsWith('refund.');
+
+      let payment = paymentEntity;
+      let refund = null;
+
+      // Razorpay refund webhooks contain payload.refund.entity, not payload.payment.entity.
+      // Fetch the payment so we can still route by receipt/notes/order_id.
+      if (isRefundEvent && refundEntity) {
+        refund = refundEntity;
+        if (!refund.payment_id) {
+          console.warn('⚠️ Refund webhook missing payment_id');
+          return res.status(400).send('Malformed refund payload');
+        }
+        payment = await razorpay.payments.fetch(refund.payment_id);
+      }
 
       if (!payment || !eventType) {
-        console.warn('⚠️ Malformed webhook payload');
+        console.warn('⚠️ Malformed webhook payload', { eventType, hasPayment: !!payment, hasRefund: !!refund });
         return res.status(400).send('Malformed payload');
       }
 
-      console.log(`📩 Webhook: ${eventType} | payment=${payment.id} | order=${payment.order_id} | receipt=${payment.receipt}`);
+      console.log(
+        `📩 Webhook: ${eventType} | payment=${payment.id || refund?.payment_id} | ` +
+        `refund=${refund?.id || '-'} | order=${payment.order_id} | receipt=${payment.receipt}`
+      );
 
-      const receipt = String(payment.receipt || '');
-      const notes = payment.notes || {};
+      const receipt = String(payment.receipt || refund?.receipt || '');
+      const notes = payment.notes || refund?.notes || {};
       const flowType = notes.flowType;
 
       // Route to the correct handler
+      let handled = false;
       if (flowType === 'product' || receipt.startsWith('product_')) {
-        await productWebhook.handle(eventType, payment);
+        await productWebhook.handle(eventType, payment, refund);
+        handled = true;
       } else if (flowType === 'workshop' || receipt.startsWith('workshop_') || notes.registrationId) {
-        await workshopWebhook.handle(eventType, payment);
+        await workshopWebhook.handle(eventType, payment, refund);
+        handled = true;
       } else if (flowType === 'enrollment' || receipt.startsWith('enroll_')) {
-        await enrollmentWebhook.handle(eventType, payment);
+        await enrollmentWebhook.handle(eventType, payment, refund);
+        handled = true;
       } else if (flowType === 'fee' || receipt.startsWith('fee_')) {
-        await feeWebhook.handle(eventType, payment);
+        await feeWebhook.handle(eventType, payment, refund);
+        handled = true;
       } else {
-        console.warn(`⚠️ Unroutable webhook. flowType=${flowType} receipt=${receipt}`, notes);
+        console.warn(`⚠️ Unroutable webhook. flowType=${flowType} receipt=${receipt} event=${eventType}`, notes);
+        // Return 200 for truly unknown flows to avoid endless retries, but make it visible in logs.
       }
 
-      // Always return 200 so Razorpay stops retrying
-      return res.status(200).send('Webhook processed');
+      return res.status(200).send(handled ? 'Webhook processed' : 'Webhook ignored');
     } catch (err) {
       console.error('❌ Webhook processing error:', err);
       // Return 500 so Razorpay retries transient DB/network errors with backoff

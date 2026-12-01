@@ -87,6 +87,11 @@ const orderSchema = new mongoose.Schema({
   }],
   paidAt: { type: Date },
   deliveredAt: { type: Date },
+  // Idempotency guards for webhook side effects
+  stockAdjustedAt: { type: Date },
+  cartClearedAt: { type: Date },
+  confirmationEmailSentAt: { type: Date },
+  refundStockAdjustedAt: { type: Date },
 }, { timestamps: true });
 
 orderSchema.index({ customer: 1, createdAt: -1 });
