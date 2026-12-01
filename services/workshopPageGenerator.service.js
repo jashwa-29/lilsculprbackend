@@ -213,6 +213,7 @@ const generateHtml = (workshop) => {
     <!-- Critical CSS -->
     <link rel="stylesheet" href="assets/css/bootstrap.min.css" />
     <link rel="stylesheet" href="assets/css/style.min.css" />
+    <link rel="stylesheet" href="assets/css/custom.css" />
 
     <!-- Plugin CSS -->
     <link
@@ -313,7 +314,7 @@ const generateHtml = (workshop) => {
         border-radius: 30px;
         font-size: 0.85rem;
         font-weight: 600;
-        color: #4a4a4a;
+        color: #4A3C31;
         display: inline-flex;
         align-items: center;
         gap: 8px;
@@ -351,12 +352,12 @@ const generateHtml = (workshop) => {
         font-size: 1rem;
         font-weight: 700;
         margin-bottom: 4px;
-        color: #2d3748;
+        color: #4A3C31;
       }
 
       .feature-text p {
         font-size: 0.9rem;
-        color: #6b7280;
+        color: #5A5A5A;
         margin: 0;
       }
 
@@ -370,7 +371,7 @@ const generateHtml = (workshop) => {
       .expect-title {
         font-weight: 700;
         font-size: 1rem;
-        color: #2d3748;
+        color: #4A3C31;
         display: block;
         margin-bottom: 10px;
       }
@@ -386,7 +387,7 @@ const generateHtml = (workshop) => {
 
       .expect-item {
         font-size: 0.85rem;
-        color: #4a5568;
+        color: #5A5A5A;
         padding-left: 24px;
         position: relative;
       }
@@ -422,7 +423,7 @@ const generateHtml = (workshop) => {
 
       .appointment-form label {
         font-weight: 600;
-        color: #2d3748;
+        color: #4A3C31;
         font-size: 0.85rem;
         margin-bottom: 6px;
       }
@@ -477,7 +478,7 @@ const generateHtml = (workshop) => {
       .date-day {
         font-size: 0.7rem;
         text-transform: uppercase;
-        color: #6b7280;
+        color: #5A5A5A;
         font-weight: 600;
         letter-spacing: 0.5px;
       }
@@ -485,13 +486,13 @@ const generateHtml = (workshop) => {
       .date-number {
         font-size: 28px;
         font-weight: 800;
-        color: #2d3748;
+        color: #4A3C31;
         line-height: 1.2;
       }
 
       .date-month {
         font-size: 0.75rem;
-        color: #6b7280;
+        color: #5A5A5A;
         font-weight: 500;
       }
 
@@ -570,12 +571,12 @@ const generateHtml = (workshop) => {
 
       .payment-loading-content h4 {
         font-weight: 700;
-        color: #2d3748;
+        color: #4A3C31;
         margin-bottom: 10px;
       }
 
       .payment-loading-content p {
-        color: #6b7280;
+        color: #5A5A5A;
         font-size: 0.9rem;
         margin: 0;
       }
@@ -702,12 +703,12 @@ const generateHtml = (workshop) => {
       .payment-modal h3 {
         font-weight: 800;
         margin-bottom: 8px;
-        color: #2d3748;
+        color: #4A3C31;
         font-size: 1.4rem;
       }
 
       .payment-modal p {
-        color: #6b7280;
+        color: #5A5A5A;
         font-size: 0.95rem;
         margin-bottom: 24px;
         line-height: 1.5;
@@ -770,13 +771,13 @@ const generateHtml = (workshop) => {
 
       .modal-details .detail-label {
         font-size: 0.8rem;
-        color: #6b7280;
+        color: #5A5A5A;
         font-weight: 500;
       }
 
       .modal-details .detail-value {
         font-size: 0.9rem;
-        color: #2d3748;
+        color: #4A3C31;
         font-weight: 600;
       }
     </style>
@@ -800,174 +801,14 @@ const generateHtml = (workshop) => {
         src="https://www.facebook.com/tr?id=886450287373984&ev=PageView&noscript=1"
     /></noscript>
 
-    <!-- Search Popup -->
-    <div class="popup-search-box d-none d-lg-block">
-      <button class="searchClose border-theme text-theme">
-        <i class="fal fa-times"></i>
-      </button>
-      <form action="#">
-        <input
-          type="text"
-          class="border-theme"
-          placeholder="What are you looking for"
-        />
-        <button type="submit"><i class="fal fa-search"></i></button>
-      </form>
-    </div>
+    <script src="assets/js/header.js"></script>
 
-    <!-- Mobile Menu -->
-    <div class="vs-menu-wrapper">
-      <div class="vs-menu-area">
-        <button class="vs-menu-toggle" aria-label="Open mobile menu">
-          <i class="fal fa-times"></i>
-        </button>
-        <div class="mobile-logo">
-          <a href="index.html"
-            ><img
-              src="assets/img/logo.webp"
-              alt="Lil Sculpr Logo"
-              width="188"
-              height="102"
-          /></a>
-        </div>
-        <div class="vs-mobile-menu">
-          <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="about.html">About</a></li>
-            <li><a href="classes.html">Classes</a></li>
-            <li><a href="gallery.html">Gallery</a></li>
-            <li><a href="blog.html">Blog</a></li>
-            <li><a href="awards.html">Awards</a></li>
-            <li><a href="contact.html">Contact</a></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- Header -->
-    <header class="vs-header">
-      <!-- Top Bar -->
-      <div class="header-top-area d-none d-lg-block">
-        <div class="container">
-          <div class="row align-items-center justify-content-between">
-            <div class="col-auto">
-              <div class="header-links">
-                <ul>
-                  <li>
-                    <i class="fal fa-clock"></i>3:00 pm - 8:00 pm - Tue - Sun
-                  </li>
-                  <li>
-                    <i class="fal fa-phone"></i
-                    ><a href="tel:+919600443185">+91 96 00 44 31 85</a>
-                  </li>
-                  <li>
-                    <i class="fal fa-map-marker-alt"></i>468 A, C sector, 2nd
-                    Street, AE Block, Anna Nagar West Extension, Chennai -
-                    600101
-                  </li>
-                </ul>
-              </div>
-            </div>
-            <div class="col-auto">
-              <div class="header-social">
-                <ul>
-                  <li>
-                    <a
-                      href="https://www.facebook.com/profile.php?id=61583300934216"
-                      ><i class="fab fa-facebook-f"></i
-                    ></a>
-                  </li>
-                  <li>
-                    <a href="https://www.pinterest.com/lilsculpr/"
-                      ><i class="fab fa-pinterest-p"></i
-                    ></a>
-                  </li>
-                  <li>
-                    <a href="https://www.instagram.com/lilsculpr/"
-                      ><i class="fab fa-instagram"></i
-                    ></a>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Main Menu -->
-      <div class="sticky-wrapper">
-        <div class="sticky-active">
-          <div class="header-menu-area">
-            <div class="container position-relative">
-              <div class="row gx-20 align-items-center justify-content-between">
-                <div class="col-auto">
-                  <div class="header-logo">
-                    <a href="index.html">
-                      <img
-                        src="assets/img/logo.webp"
-                        alt="Lil Sculpr Logo"
-                        width="188"
-                        height="102"
-                      />
-                    </a>
-                  </div>
-                </div>
-                <div class="col-auto">
-                  <nav class="main-menu menu-style1 d-none d-lg-inline-block">
-                    <ul>
-                      <li><a href="index.html">Home</a></li>
-                      <li><a href="about.html">About</a></li>
-                      <li><a href="classes.html">Classes</a></li>
-                      <li><a href="gallery.html">Gallery</a></li>
-                      <li><a href="blog.html">Blog</a></li>
-                      <li>
-                        <a href="./workshops.html">Workshop</a>
-                      </li>
-                      <li><a href="awards.html">Awards</a></li>
-                    </ul>
-                  </nav>
-                  <button
-                    type="button"
-                    class="vs-menu-toggle d-block d-lg-none"
-                    aria-label="Open mobile menu"
-                  >
-                    <i class="fal fa-bars"></i> Menu
-                  </button>
-                </div>
-                <div class="col-auto d-none d-xl-block">
-                  <div class="header-button">
-                    <a href="contact.html" class="vs-btn wave-btn"
-                      >Contact Us</a
-                    >
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <!-- Breadcrumb -->
-    <div
-      class="breadcumb-wrapper"
-      data-bg-src="./assets/img/lil-sculpr/coverimg.webp"
-    >
-      <div class="container">
-        <div class="breadcumb-content">
-          <h2 class="breadcumb-title">${escapeHtml(breadcrumbTitle)}</h2>
-          <ul class="breadcumb-menu">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="workshops.html">Workshops</a></li>
-            <li class="active">${escapeHtml(w.name)}</li>
-          </ul>
-        </div>
-      </div>
-    </div>
+    
 
     <!-- Workshop Registration Section -->
     <section
       class="appointment-section space-bottom space-top-shape-plus position-relative overflow-hidden"
+      style="background: radial-gradient(circle at 50% 50%, #ffffff 0%, #FAF5EC 100%);"
     >
       <!-- Background Blobs -->
       <div class="design-blob blob-saffron"></div>
@@ -992,7 +833,7 @@ const generateHtml = (workshop) => {
                 >
                   ${escapeHtml(w.emoji + ' ' + w.badge)} — Only ${w.capacity} Seats!
                 </span>
-                <h2 class="form-title h4 mb-1">${escapeHtml(breadcrumbTitle)}</h2>
+                <h2 class="hero-title text-title mb-1" style="font-size: clamp(24px, 4vw, 32px); font-weight: 800; line-height: 1.2; color: #4A3C31;">${escapeHtml(breadcrumbTitle)}</h2>
                 <p class="text-muted small mb-0">
                   ${escapeHtml(formSubtitle)}${w.emoji ? ' ' + escapeHtml(w.emoji) : ''}
                 </p>
@@ -1182,7 +1023,7 @@ const generateHtml = (workshop) => {
               <span class="sec-subtitle text-danger mb-2 d-block"
                 >${escapeHtml(breadcrumbTitle)}</span
               >
-              <h3 class="h2 mb-3">
+              <h3 class="hero-title text-title mb-3" style="font-size: clamp(24px, 4vw, 32px); font-weight: 800; line-height: 1.2; color: #4A3C31;">
                 ${escapeHtml(w.name)}${w.emoji ? ' ' + escapeHtml(w.emoji) : ''}
               </h3>
 
@@ -1262,99 +1103,8 @@ const generateHtml = (workshop) => {
       </div>
     </section>
 
-    <!-- Footer -->
-    <footer
-      class="footer-wrapper footer-layout3"
-      data-bg-src="assets/img/bg/footer-4.webp"
-    >
-      <div class="widget-area">
-        <div class="container">
-          <div class="row justify-content-between">
-            <div class="col-xl-auto col-md-6">
-              <div class="widget footer-widget">
-                <div class="vs-widget-about">
-                  <div class="about-logo">
-                    <a href="index.html">
-                      <img
-                        src="./assets/img/logo.webp"
-                        alt="Lil Sculpr Logo"
-                        width="180"
-                        height="60"
-                        loading="lazy"
-                      />
-                    </a>
-                  </div>
-                  <p class="about-text">
-                    Lil Sculpr offers fun and structured clay modelling classes
-                    for kids in Chennai. Learn clay art from basics to advanced
-                    with expert guidance.
-                  </p>
-                  <div class="multi-social">
-                    <a href="https://www.facebook.com/profile.php?id=61583300934216"
-                      ><i class="fab fa-facebook-f"></i
-                    ></a>
-                    <a href="https://www.pinterest.com/lilsculpr/"
-                      ><i class="fab fa-pinterest-p"></i
-                    ></a>
-                    <a href="https://www.instagram.com/lilsculpr/"
-                      ><i class="fab fa-instagram"></i
-                    ></a>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-xl-auto col-md-6">
-              <div class="widget footer-widget widget_nav_menu">
-                <h4 class="widget_title">Details Info</h4>
-                <ul class="menu">
-                  <li><a href="classes.html">Classes</a></li>
-                  <li><a href="contact.html">Appointment</a></li>
-                  <li><a href="about.html">About Us</a></li>
-                  <li><a href="gallery.html">Gallery</a></li>
-                  <li>
-                    <a href="return-refund-policy.html">Return & Refund Policy</a>
-                  </li>
-                  <li><a href="terms-and-conditions.html">Terms & Conditions</a></li>
-                  <li><a href="privacy-policy.html">Privacy Policy</a></li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="col-xl-auto col-md-6">
-              <div class="widget footer-widget">
-                <h3 class="widget_title">Contact Us</h3>
-                <div class="vs-widget-contact">
-                  <p class="footer-info">
-                    <i class="fas fa-map-marker-alt"></i>468 A, C sector, 2nd
-                    Street, AE Block, Anna Nagar West Extension,
-                    Chennai - 600101
-                  </p>
-                  <p class="footer-info">
-                    <i class="fas fa-envelope"></i
-                    ><a href="mailto:lilsculpr@gmail.com">lilsculpr@gmail.com</a>
-                  </p>
-                  <p class="footer-info">
-                    <i class="fas fa-phone-alt"></i
-                    ><a href="tel:+919600443185">+91 96 00 44 31 85</a>
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="footer-copyright">
-        <div class="container">
-          <p class="copyright">
-            &copy; Lil Sculpr. All Rights Reserved. |
-            <a href="https://www.swiflare.com/"
-              >Designed & Developed by Swiflare Ai Innovations</a
-            >
-          </p>
-        </div>
-      </div>
-    </footer>
+    <div id="footer-placeholder"></div>
+    <script src="assets/js/footer.js"></script>
 
     <!-- Scroll To Top -->
     <a href="#" class="scrollToTop scroll-btn"
@@ -1638,51 +1388,67 @@ const API_BASE = 'https://backend.lilsculpr.com/api/special-course';
 
     try {
       const registerResult = await registerWorkshop(formData);
-
-      if (!registerResult.success) {
-        throw { message: registerResult.message || 'Registration failed' };
-      }
+      if (!registerResult.success) throw { message: registerResult.message || 'Registration failed' };
 
       const registrationId = registerResult.data.registrationId;
       showStatus('✅ Registration created! Creating payment order...', 'info');
 
       const orderResult = await createPaymentOrder(registrationId);
-
-      if (!orderResult.success) {
-        throw { message: orderResult.message || 'Failed to create payment order' };
-      }
+      if (!orderResult.success) throw { message: orderResult.message || 'Failed to create payment order' };
 
       showStatus('💳 Opening payment gateway...', 'info');
-
       const paymentResponse = await openRazorpay(orderResult, registrationId);
 
-      showStatus('✅ Payment successful! Verifying...', 'info');
-
-      const verifyResult = await verifyPayment({
+      showStatus('✅ Payment received. Confirming with bank...', 'info');
+      await verifyPayment({
         razorpay_payment_id: paymentResponse.razorpay_payment_id,
         razorpay_order_id: paymentResponse.razorpay_order_id,
         razorpay_signature: paymentResponse.razorpay_signature,
-        registrationId: registrationId
+        registrationId: registrationId,
       });
 
-      if (verifyResult.success) {
+      // ⚠️ Poll until the Razorpay webhook confirms the payment
+      const final = await pollRegistrationStatus(registrationId);
+
+      if (final.status === 'registered' && final.payment_status === 'paid') {
         setLoading(false);
         showSuccessModal();
         form.reset();
         document.getElementById('paymentConfirm').checked = false;
         checkSlotAvailability();
+      } else if (final.status === 'timeout') {
+        setLoading(false);
+        showFailureModal('Payment received. Confirmation is taking longer than expected. Please check your email in a few minutes or contact support.');
       } else {
-        throw { message: verifyResult.message || 'Payment verification failed' };
+        setLoading(false);
+        showFailureModal(final.message || 'Payment could not be confirmed.');
       }
-
     } catch (error) {
       console.error('Workshop registration error:', error);
       setLoading(false);
-      showFailureModal(error.message || 'Something went wrong. Please try again.');
+      showFailureModal(error.message || 'Something went wrong.');
     } finally {
       setLoading(false);
     }
   });
+
+  // ── Poll the registration until the webhook confirms the payment ──
+  async function pollRegistrationStatus(registrationId, timeoutMs) {
+    const t = timeoutMs || 90000; // 90 seconds
+    const start = Date.now();
+    while (Date.now() - start < t) {
+      try {
+        const r = await axios.get(API_BASE + '/' + registrationId);
+        const d = r.data && r.data.data;
+        if (d) {
+          if (d.status === 'registered' && d.payment_status === 'paid') return d;
+          if (d.status === 'cancelled' || d.payment_status === 'failed') return d;
+        }
+      } catch (e) { /* transient */ }
+      await new Promise(function(res) { setTimeout(res, 2000); });
+    }
+    return { status: 'timeout' };
+  }
 
   document.getElementById('successModalBtn').addEventListener('click', hideSuccessModal);
   document.getElementById('failureModalBtn').addEventListener('click', hideFailureModal);
@@ -1734,14 +1500,17 @@ const uploadToFTP = async (files) => {
     await client.access({ host, port, user, password, secure: false });
     console.log('✅ FTP connected');
 
-    // The FTP account is chrooted into the hosting root. The website lives in
-    // the FTP_TARGET_DIR folder (e.g. /public_html), which is where all pages
-    // are uploaded. All operations start from the FTP root ("/") and paths are
-    // prefixed with the base directory.
-    const baseDir = String(targetDir || '/').replace(/^\/+|\/+$/g, '');
+    const pwd = await client.pwd();
+    const cleanPwd = pwd.replace(/\/+$/, '');
+    const cleanTarget = String(targetDir || '/').replace(/\/+$/, '');
+
+    let baseDir = '';
+    if (cleanTarget && cleanTarget !== '/' && cleanTarget !== cleanPwd) {
+      baseDir = cleanTarget.replace(/^\/+|\/+$/g, '');
+    }
 
     const resetToRoot = async () => {
-      await client.cd('/');
+      await client.cd(pwd || '/');
     };
 
     await resetToRoot();
@@ -1751,13 +1520,11 @@ const uploadToFTP = async (files) => {
       const remotePath = baseDir ? path.posix.join(baseDir, file.remotePath) : file.remotePath;
       const remoteDir = path.posix.dirname(remotePath);
 
-      // Create sub-directories (this changes the FTP working directory)...
       await resetToRoot();
       if (remoteDir && remoteDir !== '.') {
         await client.ensureDir(remoteDir);
       }
 
-      // ...then reset back to the FTP root so the path resolves correctly.
       await resetToRoot();
 
       const tmpPath = path.join(os.tmpdir(), `lilsculpr-${crypto.randomBytes(6).toString('hex')}.tmp`);
@@ -1765,7 +1532,7 @@ const uploadToFTP = async (files) => {
       try {
         await client.uploadFrom(tmpPath, remotePath);
       } finally {
-        fs.unlinkSync(tmpPath);
+        try { fs.unlinkSync(tmpPath); } catch (e) {}
       }
 
       uploaded.push(remotePath);
@@ -1792,13 +1559,11 @@ const deleteWorkshopFiles = async (workshop) => {
     return { success: false, message: 'FTP details not configured', removed: [] };
   }
 
-  // Compute the exact file names that were uploaded for this workshop
   const w = normalizeWorkshop(workshop);
   const relPaths = [
     w.registrationPageUrl,
     `assets/js/${w.jsFileName}`
   ];
-  const baseDir = String(targetDir || '/').replace(/^\/+|\/+$/g, '');
 
   const client = new ftp.Client(30000);
   client.ftp.verbose = false;
@@ -1806,7 +1571,15 @@ const deleteWorkshopFiles = async (workshop) => {
   try {
     console.log(`📡 Connecting to FTP ${host}:${port}...`);
     await client.access({ host, port, user, password, secure: false });
-    await client.cd('/');
+
+    const pwd = await client.pwd();
+    const cleanPwd = pwd.replace(/\/+$/, '');
+    const cleanTarget = String(targetDir || '/').replace(/\/+$/, '');
+
+    let baseDir = '';
+    if (cleanTarget && cleanTarget !== '/' && cleanTarget !== cleanPwd) {
+      baseDir = cleanTarget.replace(/^\/+|\/+$/g, '');
+    }
 
     const removed = [];
     for (const relPath of relPaths) {

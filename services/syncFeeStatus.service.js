@@ -35,7 +35,9 @@ function getStudentStartValue(student) {
 }
 
 /**
- * Auto-bill active/paused students for a given month/year.
+ * Auto-bill active students for a given month/year.
+ * Paused students are intentionally excluded — they should not be charged
+ * while their enrollment is paused.
  * Creates a FeeRecord (Pending, or Paid if it's the student's enrollment
  * month and their admission payment is Completed) whenever one is missing.
  * This is idempotent — existing records are never touched.
@@ -58,7 +60,7 @@ async function ensureMonthlyFeeRecords({ month, year, studentId } = {}) {
     return { created: 0, total: 0 };
   }
 
-  const query = { status: { $in: ['active', 'paused'] } };
+  const query = { status: 'active', enrollmentStatus: { $ne: 'paused' } };
   if (studentId) query._id = studentId;
   const students = await Student.find(query);
 

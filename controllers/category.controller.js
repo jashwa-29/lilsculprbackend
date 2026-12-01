@@ -157,11 +157,22 @@ exports.deleteCategory = async (req, res) => {
     // Check if category is used by any gallery item
     const GalleryItem = require('../models/GalleryItem.model');
     const usedCount = await GalleryItem.countDocuments({ category: id });
-    
+
+    // Check if category is used by any product
+    const Product = require('../models/Product.model');
+    const productCount = await Product.countDocuments({ category: id });
+
     if (usedCount > 0) {
       return res.status(400).json({
         success: false,
         error: `Cannot delete category: It is used by ${usedCount} gallery item(s). Please reassign or delete those items first.`
+      });
+    }
+
+    if (productCount > 0) {
+      return res.status(400).json({
+        success: false,
+        error: `Cannot delete category: It is used by ${productCount} product(s). Please reassign or delete those products first.`
       });
     }
 

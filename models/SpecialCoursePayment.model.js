@@ -38,6 +38,17 @@ const SpecialCoursePaymentSchema = new mongoose.Schema({
     wallet: String,
     card_id: String,
     vpa: String,
+
+    // Registration Snapshot (denormalised for reporting)
+    carnivalName: String,
+    source: {
+        type: String,
+        default: 'webhook'
+    },
+    registration_date: Date,
+    registration_batch: String,
+    child_name: String,
+    parent_email: String,
     
     // Razorpay Webhook Data
     webhook_data: {

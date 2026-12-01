@@ -55,7 +55,7 @@ const sanitizeTags = (tags) => {
 
 const sanitizeBlocks = (blocks) => {
   if (!Array.isArray(blocks)) return [];
-  const allowed = ['paragraph', 'heading', 'list', 'quote', 'image', 'divider'];
+  const allowed = ['paragraph', 'heading', 'list', 'quote', 'image', 'divider', 'key-takeaways', 'benefit-grid'];
   const str = (v) => (v === undefined || v === null ? '' : String(v));
   return blocks
     .filter((b) => b && allowed.includes(b.type))
@@ -69,6 +69,12 @@ const sanitizeBlocks = (blocks) => {
       bold: !!b.bold,
       italic: !!b.italic,
       items: Array.isArray(b.items) ? b.items.map((i) => String(i)).filter(Boolean) : [],
+      takeawayItems: Array.isArray(b.takeawayItems) ? b.takeawayItems.map((i) => String(i)).filter(Boolean) : [],
+      benefitCards: Array.isArray(b.benefitCards) ? b.benefitCards.map((c) => ({
+        icon: str(c.icon || 'fas fa-check'),
+        title: str(c.title),
+        text: str(c.text)
+      })) : [],
       ordered: !!b.ordered,
       listStyle: ['dot', 'check', 'arrow'].includes(b.listStyle) ? b.listStyle : 'dot',
       author: str(b.author),

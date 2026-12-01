@@ -9,6 +9,7 @@ const AttendanceRecord = require('../models/AttendanceRecord.model');
 const CompensationRecord = require('../models/CompensationRecord.model');
 const FlexiBatch = require('../models/FlexiBatch.model');
 const emailService = require('../services/email.service');
+const enrollmentWebhook = require('./webhooks/enrollment.webhook');
 const { syncStudentPaymentStatus, ensureMonthlyFeeRecords } = require('../services/syncFeeStatus.service');
 
 // Initialize Razorpay
@@ -279,6 +280,35 @@ const syncPaymentStatusWithFeeRecords = async (student) => {
 };
 
 /**
+ * Safety net for the webhook-driven payment flow.
+ *
+ * Razorpay may deliver the `payment.captured` webhook BEFORE the browser posts
+ * the enrollment form. When that happens the webhook cannot find the student
+ * yet, so we reconcile here: we ask Razorpay whether the payment is captured
+ * and, if so, run the exact same idempotent finaliser the webhook uses.
+ *
+ * Both paths share `finalizeEnrollmentPayment`, so whoever runs first performs
+ * the writes and the second one detects the completed state and returns early.
+ */
+const reconcileEnrollmentPayment = async (studentId, razorpayPaymentId) => {
+  if (!razorpayPaymentId || razorpayPaymentId === 'direct_payment') return false;
+
+  const student = await Student.findById(studentId);
+  if (!student) return false;
+
+  // The webhook already finalised it
+  if (student.paymentStatus === 'Completed') return true;
+
+  const payment = await razorpay.payments.fetch(razorpayPaymentId);
+  if (!payment || payment.status !== 'captured') {
+    console.log(`⏳ Reconcile: payment ${razorpayPaymentId} not captured yet (${payment ? payment.status : 'unknown'}) — webhook will finalise it`);
+    return false;
+  }
+
+  return enrollmentWebhook.finalizeEnrollmentPayment(student, payment, 'reconcile');
+};
+
+/**
  * POST /api/enrollment/create-order
  * Create a Razorpay order
  * UPDATED: Accepts batchId and validates batch capacity before creating order
@@ -311,7 +341,12 @@ exports.createOrder = async (req, res) => {
     const options = {
       amount: amount * 100,
       currency: 'INR',
-      receipt: `receipt_${Date.now()}`
+      receipt: `enroll_${Date.now()}`,
+      notes: {
+        flowType: 'enrollment',         // ⬅️ REQUIRED for webhook routing
+        classType,
+        kitOptIn: String(!!kitOptIn),
+      },
     };
 
     const order = await razorpay.orders.create(options);
@@ -446,12 +481,13 @@ exports.submitEnrollment = async (req, res) => {
       slotKey: flexiSlotKey,
       kitOptIn: kitOptIn === 'true' || kitOptIn === true,
       photoUrl,
-      paymentStatus: 'Completed',
+      // ⚠️ Do NOT mark paid here — the webhook (payment.captured) finalises it
+      paymentStatus: 'Pending',
       paymentMethod: 'Razorpay',
       razorpayOrderId,
       razorpayPaymentId,
       amountPaid: Number(amountPaid),
-      feeCoverage: 'first_month',
+      feeCoverage: 'pending_first_month',
       feeStartMonth: currentMonthYear,
       feeStartDate: new Date(),
       status: 'active',
@@ -509,27 +545,32 @@ exports.submitEnrollment = async (req, res) => {
       console.log(`✅ Flexi-batch record created for ${student.childName} (${student.enrollmentId})`);
     }
 
-    await createFirstMonthFeeRecord(student);
-    await syncPaymentStatusWithFeeRecords(student);
-
-    if (isFlexi) {
-      if (student.email) {
-        try {
-          const flexiBatch = await FlexiBatch.findOne({ studentId: student._id });
-          await emailService.sendFlexiBatchConfirmation(student, flexiBatch);
-        } catch (emailError) {
-          console.warn('⚠️ Failed to send flexi-batch confirmation email:', emailError.message);
-        }
-      }
-    } else {
-      sendWelcomeEmail(student);
+    // ═══ PAYMENT FINALISATION ═══
+    // The Razorpay webhook (payment.captured) is the single source of truth:
+    //   - flips paymentStatus to 'Completed'
+    //   - creates the first-month FeeRecord as 'Paid'
+    //   - sends the welcome email
+    //
+    // Razorpay can deliver that webhook BEFORE this form reaches the server.
+    // To close that race we reconcile here: if the payment is already captured
+    // at Razorpay, we run the exact same idempotent finaliser the webhook uses.
+    let paymentFinalised = false;
+    try {
+      paymentFinalised = await reconcileEnrollmentPayment(student._id, razorpayPaymentId);
+    } catch (reconcileError) {
+      console.warn('⚠️ Payment reconciliation skipped:', reconcileError.message);
     }
+
+    const finalStudent = paymentFinalised ? (await Student.findById(student._id)) || student : student;
 
     res.status(201).json({ 
       success: true, 
-      student,
+      student: finalStudent,
       batch: batchDoc ? { id: batchDoc._id, type: batchDoc.type, dayId: batchDoc.dayId, time: batchDoc.time } : null,
-      message: 'Enrollment successful! Student is ready to start their level journey.'
+      message: paymentFinalised
+        ? 'Enrollment successful! Student is ready to start their level journey.'
+        : 'Enrollment submitted. Payment confirmation in progress.',
+      paymentConfirmationStatus: paymentFinalised ? 'completed' : 'pending',
     });
   } catch (error) {
     console.error('Submit Enrollment Error:', error);
@@ -772,6 +813,36 @@ exports.getStudents = async (req, res) => {
   } catch (error) {
     console.error('Get Students Error:', error);
     res.status(500).json({ success: false, error: 'Failed to fetch students' });
+  }
+};
+
+/**
+ * GET /api/enrollment/payment-status/:id
+ * Lightweight, public, PII-free endpoint used by the website to poll whether
+ * the webhook has confirmed the enrollment payment yet.
+ */
+exports.getPaymentStatus = async (req, res) => {
+  try {
+    const student = await Student.findById(req.params.id)
+      .select('enrollmentId childName paymentStatus paymentMethod razorpayPaymentId feeCoverage');
+    if (!student) {
+      return res.status(404).json({ success: false, error: 'Student not found' });
+    }
+    res.json({
+      success: true,
+      student: {
+        id: student._id,
+        enrollmentId: student.enrollmentId,
+        childName: student.childName,
+        paymentStatus: student.paymentStatus,
+        paymentMethod: student.paymentMethod,
+        razorpayPaymentId: student.razorpayPaymentId,
+        feeCoverage: student.feeCoverage,
+      },
+    });
+  } catch (error) {
+    console.error('Get Payment Status Error:', error);
+    res.status(500).json({ success: false, error: 'Failed to fetch payment status' });
   }
 };
 
@@ -1031,29 +1102,36 @@ exports.getFeesOverview = async (req, res) => {
       console.warn('⚠️ Auto-billing skipped for overview:', billErr.message);
     }
 
+    // Paused students are excluded from fee tracking entirely
+    const pausedStudents = await Student.find({
+      $or: [{ status: 'paused' }, { enrollmentStatus: 'paused' }]
+    }).select('_id').lean();
+    const pausedIds = pausedStudents.map((s) => s._id);
+    const notPaused = pausedIds.length ? { studentId: { $nin: pausedIds } } : {};
+
     const [paidFees, pendingFees, monthPaid, monthPending, monthRevenue, monthPendingAmt] = await Promise.all([
       // All-time paid
       FeeRecord.aggregate([
         { $match: { status: 'Paid' } },
         { $group: { _id: null, total: { $sum: '$amount' }, count: { $sum: 1 } } }
       ]),
-      // All-time pending
+      // All-time pending (exclude paused students)
       FeeRecord.aggregate([
-        { $match: { status: 'Pending' } },
+        { $match: { status: 'Pending', ...notPaused } },
         { $group: { _id: null, total: { $sum: '$amount' }, count: { $sum: 1 } } }
       ]),
-      // Current month paid
-      FeeRecord.countDocuments({ month: currentMonth, year: currentYear, status: 'Paid' }),
-      // Current month pending
-      FeeRecord.countDocuments({ month: currentMonth, year: currentYear, status: 'Pending' }),
+      // Current month paid (exclude paused students)
+      FeeRecord.countDocuments({ month: currentMonth, year: currentYear, status: 'Paid', ...notPaused }),
+      // Current month pending (exclude paused students)
+      FeeRecord.countDocuments({ month: currentMonth, year: currentYear, status: 'Pending', ...notPaused }),
       // Current month revenue (₹ collected)
       FeeRecord.aggregate([
-        { $match: { month: currentMonth, year: currentYear, status: 'Paid' } },
+        { $match: { month: currentMonth, year: currentYear, status: 'Paid', ...notPaused } },
         { $group: { _id: null, total: { $sum: '$amount' } } }
       ]),
       // Current month pending amount (₹ yet to collect)
       FeeRecord.aggregate([
-        { $match: { month: currentMonth, year: currentYear, status: 'Pending' } },
+        { $match: { month: currentMonth, year: currentYear, status: 'Pending', ...notPaused } },
         { $group: { _id: null, total: { $sum: '$amount' } } }
       ])
     ]);
@@ -1094,7 +1172,13 @@ exports.getAllFeesForMonth = async (req, res) => {
     } catch (billErr) {
       console.warn('⚠️ Auto-billing skipped for month:', billErr.message);
     }
-    const fees = await FeeRecord.find({ month, year: Number(year) });
+    // Only return fee records for active students — paused students are not tracked
+    const activeStudents = await Student.find({
+      status: 'active',
+      enrollmentStatus: { $ne: 'paused' }
+    }).select('_id').lean();
+    const activeIds = activeStudents.map((s) => s._id);
+    const fees = await FeeRecord.find({ month, year: Number(year), studentId: { $in: activeIds } });
     res.json({ success: true, fees });
   } catch (error) {
     console.error('Get All Fees For Month Error:', error);

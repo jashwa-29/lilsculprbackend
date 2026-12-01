@@ -1,0 +1,620 @@
+[dotenv@17.2.3] injecting env (29) from .env -- tip: ⚙️  override existing env vars with { override: true }
+DEBUG: Mongo URI loaded: YES (First 20 chars: mongodb://127.0.0.1:...)
+[dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  enable debug logging with { debug: true }
+[dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  write to custom object with { processEnv: myObject }
+Email Service - Loading configuration...
+EMAIL_USER: lilsculpr@gmail.com
+EMAIL_PASS: ***spos
+[dotenv@17.2.3] injecting env (0) from .env -- tip: 🛠️  run anywhere with `dotenvx run -- yourcommand`
+✅ Cron scheduler initialized
+✅ Fee reminder cron scheduler initialized
+📡 Attempting to connect to: mongodb://127.0.0.1:27017/lilsculpr
+
+  🚀 Server running on port 5000    
+  🌍 Environment: production
+  📅 Started at: 18/9/2026, 1:09:56 pm
+  🔗 Local: http://localhost:5000  
+  🔗 Network: http://0.0.0.0:5000
+  
+✅ MongoDB Connected successfully
+⚠️  Admin already exists: admin@lilsculpr.com
+   To reset password, delete the document and re-run this script.
+[0mGET /api/workshops/active [36m304[0m 33.348 ms - -[0m
+[0mGET /api/blogs?limit=6 [36m304[0m 36.150 ms - -[0m
+✅ Workshops already seeded (4 existing), skipping...
+[0mGET /api/workshops/active [36m304[0m 17.176 ms - -[0m
+📅 Auto-billing on startup: 0 record(s) created for September 2026
+✅ Transporter is ready to send emails
+✅ Email service connected successfully
+🚀 Starting automatic cleanup scheduler...
+⏰ Delete pending after: 10 minutes
+🔄 Cleanup interval: 5 minutes
+✅ Auto-cleanup scheduled to run every 5 minutes
+[0mGET /api/blogs?limit=6 [32m200[0m 2.945 ms - 1627[0m
+🔍 Running initial cleanup check...
+🧹 Starting cleanup (DELETE) at: 1:10:11 pm
+🗑️ Delete threshold: 10 minute(s) ago (1:00:11 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Initial cleanup: 0 registrations deleted
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [32m200[0m 5.060 ms - 503401[0m
+[0mOPTIONS /api/blogs/admin/6aace3ff3a70af84f4e3333f [32m200[0m 0.353 ms - 0[0m
+📡 Connecting to FTP 89.116.133.154:21...
+✅ FTP connected
+📤 Uploaded: public_html/10-fun-and-easy-clay-crafts-to-boost-your-childs-creativity.html (24068 bytes)
+[0mPUT /api/blogs/admin/6aace3ff3a70af84f4e3333f [32m200[0m 3691.399 ms - 3375[0m
+[0mOPTIONS /api/blogs/admin/all [32m200[0m 0.199 ms - 0[0m
+[0mGET /api/blogs/admin/all [32m200[0m 5.423 ms - 3159[0m
+[0mGET /api/workshops/active [36m304[0m 2.256 ms - -[0m
+[0mGET /api/blogs?limit=6 [32m200[0m 3.931 ms - 1627[0m
+[0mGET /api/workshops/active [36m304[0m 4.106 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.823 ms - -[0m
+⏰ [1:15:01 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 1:15:01 pm
+🗑️ Delete threshold: 10 minute(s) ago (1:05:01 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [1:20:01 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 1:20:01 pm
+🗑️ Delete threshold: 10 minute(s) ago (1:10:01 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [1:25:01 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 1:25:01 pm
+🗑️ Delete threshold: 10 minute(s) ago (1:15:01 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [1:30:01 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 1:30:01 pm
+🗑️ Delete threshold: 10 minute(s) ago (1:20:01 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [1:35:01 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 1:35:01 pm
+🗑️ Delete threshold: 10 minute(s) ago (1:25:01 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+[0mGET /api/workshops/active [36m304[0m 2.283 ms - -[0m
+[0mGET /api/blogs?limit=6 [36m304[0m 2.438 ms - -[0m
+[0mGET /api/workshops/active [36m304[0m 2.082 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.454 ms - -[0m
+[0mGET /api/workshops/active [36m304[0m 2.521 ms - -[0m
+[0mGET /api/workshops/active [36m304[0m 2.763 ms - -[0m
+[0mGET /api/blogs?limit=6 [36m304[0m 2.409 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.555 ms - -[0m
+[0mGET /api/workshops/active [36m304[0m 1.856 ms - -[0m
+[0mGET /api/workshops/active [36m304[0m 2.018 ms - -[0m
+[0mGET /api/blogs?limit=6 [36m304[0m 2.437 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.395 ms - -[0m
+[0mGET /api/workshops/active [36m304[0m 2.692 ms - -[0m
+[0mGET /api/blogs?limit=6 [36m304[0m 2.567 ms - -[0m
+[0mGET /api/workshops/active [36m304[0m 2.636 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.433 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [32m200[0m 1.636 ms - 503401[0m
+⏰ [1:40:01 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 1:40:01 pm
+🗑️ Delete threshold: 10 minute(s) ago (1:30:01 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [1:45:01 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 1:45:01 pm
+🗑️ Delete threshold: 10 minute(s) ago (1:35:01 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [1:50:01 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 1:50:01 pm
+🗑️ Delete threshold: 10 minute(s) ago (1:40:01 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [1:55:01 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 1:55:01 pm
+🗑️ Delete threshold: 10 minute(s) ago (1:45:01 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [2:00:01 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 2:00:01 pm
+🗑️ Delete threshold: 10 minute(s) ago (1:50:01 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [2:05:01 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 2:05:01 pm
+🗑️ Delete threshold: 10 minute(s) ago (1:55:01 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [2:10:01 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 2:10:01 pm
+🗑️ Delete threshold: 10 minute(s) ago (2:00:01 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [3:14:54 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 3:14:54 pm
+🗑️ Delete threshold: 10 minute(s) ago (3:04:54 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [3:26:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 3:26:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (3:16:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+[0mOPTIONS /api/auth/me [32m200[0m 1.900 ms - 0[0m
+[0mOPTIONS /api/auth/me [32m200[0m 0.115 ms - 0[0m
+[0mGET /api/auth/me [32m200[0m 26.614 ms - 173[0m
+[0mGET /api/auth/me [36m304[0m 3.217 ms - -[0m
+[0mOPTIONS /api/blogs/admin/all [32m200[0m 0.089 ms - 0[0m
+[0mOPTIONS /api/blogs/admin/all [32m200[0m 0.059 ms - 0[0m
+[0mGET /api/blogs/admin/all [36m304[0m 10.667 ms - -[0m
+[0mGET /api/blogs/admin/all [36m304[0m 5.074 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.856 ms - -[0m
+[0mOPTIONS /api/blogs/admin/6aace3ff3a70af84f4e3333f [32m200[0m 0.116 ms - 0[0m
+📡 Connecting to FTP 89.116.133.154:21...
+✅ FTP connected
+📤 Uploaded: public_html/10-fun-and-easy-clay-crafts-to-boost-your-childs-creativity.html (24069 bytes)
+[0mPUT /api/blogs/admin/6aace3ff3a70af84f4e3333f [32m200[0m 3229.182 ms - 3376[0m
+[0mOPTIONS /api/blogs/admin/all [32m200[0m 0.111 ms - 0[0m
+[0mGET /api/blogs/admin/all [32m200[0m 5.549 ms - 3160[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.513 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.854 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.467 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.500 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.468 ms - -[0m
+⏰ [3:31:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 3:31:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (3:21:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [3:36:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 3:36:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (3:26:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [3:41:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 3:41:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (3:31:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [3:46:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 3:46:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (3:36:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [3:51:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 3:51:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (3:41:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [3:56:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 3:56:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (3:46:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.400 ms - -[0m
+⏰ [4:01:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 4:01:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (3:51:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [4:06:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 4:06:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (3:56:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [4:11:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 4:11:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (4:01:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.525 ms - -[0m
+⏰ [4:16:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 4:16:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (4:06:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.554 ms - -[0m
+[0mOPTIONS /api/blogs/admin/6aace3ff3a70af84f4e3333f [32m200[0m 0.154 ms - 0[0m
+📡 Connecting to FTP 89.116.133.154:21...
+✅ FTP connected
+📤 Uploaded: public_html/10-fun-and-easy-clay-crafts-to-boost-your-childs-creativity.html (24069 bytes)
+[0mPUT /api/blogs/admin/6aace3ff3a70af84f4e3333f [32m200[0m 3792.450 ms - 3376[0m
+[0mOPTIONS /api/blogs/admin/all [32m200[0m 0.105 ms - 0[0m
+[0mGET /api/blogs/admin/all [32m200[0m 4.303 ms - 3160[0m
+⏰ [4:21:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 4:21:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (4:11:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.634 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.428 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.774 ms - -[0m
+⏰ [4:26:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 4:26:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (4:16:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.363 ms - -[0m
+[0mOPTIONS /api/blogs/admin/6aace3ff3a70af84f4e3333f [32m200[0m 0.079 ms - 0[0m
+📡 Connecting to FTP 89.116.133.154:21...
+✅ FTP connected
+📤 Uploaded: public_html/10-fun-and-easy-clay-crafts-to-boost-your-childs-creativity.html (24069 bytes)
+[0mPUT /api/blogs/admin/6aace3ff3a70af84f4e3333f [32m200[0m 5736.608 ms - 3376[0m
+[0mOPTIONS /api/blogs/admin/all [32m200[0m 0.069 ms - 0[0m
+[0mGET /api/blogs/admin/all [32m200[0m 3.189 ms - 3160[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.362 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 1.473 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.350 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.401 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.511 ms - -[0m
+⏰ [4:31:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 4:31:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (4:21:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.363 ms - -[0m
+⏰ [4:36:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 4:36:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (4:26:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.311 ms - -[0m
+⏰ [4:41:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 4:41:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (4:31:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.419 ms - -[0m
+⏰ [4:46:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 4:46:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (4:36:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 1.291 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.465 ms - -[0m
+⏰ [4:51:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 4:51:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (4:41:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [4:56:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 4:56:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (4:46:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+[0mOPTIONS /api/blogs/admin/6aace3ff3a70af84f4e3333f [32m200[0m 0.088 ms - 0[0m
+📡 Connecting to FTP 89.116.133.154:21...
+✅ FTP connected
+📤 Uploaded: public_html/10-fun-and-easy-clay-crafts-to-boost-your-childs-creativity.html (24070 bytes)
+[0mPUT /api/blogs/admin/6aace3ff3a70af84f4e3333f [32m200[0m 1066.813 ms - 3377[0m
+[0mOPTIONS /api/blogs/admin/all [32m200[0m 0.067 ms - 0[0m
+[0mGET /api/blogs/admin/all [32m200[0m 5.392 ms - 3161[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.795 ms - -[0m
+⏰ [5:01:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 5:01:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (4:51:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [5:06:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 5:06:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (4:56:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [5:11:08 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 5:11:08 pm
+🗑️ Delete threshold: 10 minute(s) ago (5:01:08 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [5:19:24 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 5:19:24 pm
+🗑️ Delete threshold: 10 minute(s) ago (5:09:24 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+[0mOPTIONS /api/auth/me [32m200[0m 0.100 ms - 0[0m
+[0mOPTIONS /api/auth/me [32m200[0m 0.076 ms - 0[0m
+[0mGET /api/auth/me [36m304[0m 5.077 ms - -[0m
+[0mGET /api/auth/me [36m304[0m 6.032 ms - -[0m
+[0mOPTIONS /api/blogs/admin/all [32m200[0m 0.074 ms - 0[0m
+[0mOPTIONS /api/blogs/admin/all [32m200[0m 0.102 ms - 0[0m
+[0mGET /api/blogs/admin/all [36m304[0m 5.325 ms - -[0m
+[0mGET /api/blogs/admin/all [36m304[0m 4.989 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.529 ms - -[0m
+⏰ [5:24:24 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 5:24:24 pm
+🗑️ Delete threshold: 10 minute(s) ago (5:14:24 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [5:29:24 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 5:29:24 pm
+🗑️ Delete threshold: 10 minute(s) ago (5:19:24 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [5:34:24 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 5:34:24 pm
+🗑️ Delete threshold: 10 minute(s) ago (5:24:24 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [5:39:24 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 5:39:24 pm
+🗑️ Delete threshold: 10 minute(s) ago (5:29:24 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [5:44:24 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 5:44:24 pm
+🗑️ Delete threshold: 10 minute(s) ago (5:34:24 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [5:49:24 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 5:49:24 pm
+🗑️ Delete threshold: 10 minute(s) ago (5:39:24 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [5:54:24 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 5:54:24 pm
+🗑️ Delete threshold: 10 minute(s) ago (5:44:24 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+[0mGET /api/workshops/active [32m200[0m 4.054 ms - 26[0m
+[0mGET /api/blogs?limit=6 [32m200[0m 2.148 ms - 1629[0m
+[0mGET /api/workshops/active [36m304[0m 2.224 ms - -[0m
+[0mGET /api/workshops/active [36m304[0m 2.375 ms - -[0m
+[0mGET /api/workshops/active [36m304[0m 2.152 ms - -[0m
+[0mGET /api/workshops/active [36m304[0m 2.174 ms - -[0m
+[0mGET /api/workshops/active [36m304[0m 2.788 ms - -[0m
+[0mGET /api/blogs?limit=6 [36m304[0m 3.460 ms - -[0m
+⏰ [5:59:24 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 5:59:24 pm
+🗑️ Delete threshold: 10 minute(s) ago (5:49:24 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [6:04:24 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 6:04:24 pm
+🗑️ Delete threshold: 10 minute(s) ago (5:54:24 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [6:09:24 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 6:09:24 pm
+🗑️ Delete threshold: 10 minute(s) ago (5:59:24 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [6:14:24 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 6:14:24 pm
+🗑️ Delete threshold: 10 minute(s) ago (6:04:24 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [6:19:24 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 6:19:24 pm
+🗑️ Delete threshold: 10 minute(s) ago (6:09:24 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [6:24:24 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 6:24:24 pm
+🗑️ Delete threshold: 10 minute(s) ago (6:14:24 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [6:29:23 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 6:29:23 pm
+🗑️ Delete threshold: 10 minute(s) ago (6:19:23 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [6:34:23 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 6:34:23 pm
+🗑️ Delete threshold: 10 minute(s) ago (6:24:23 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [6:39:23 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 6:39:23 pm
+🗑️ Delete threshold: 10 minute(s) ago (6:29:23 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [6:44:23 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 6:44:23 pm
+🗑️ Delete threshold: 10 minute(s) ago (6:34:23 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [6:49:23 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 6:49:23 pm
+🗑️ Delete threshold: 10 minute(s) ago (6:39:23 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+⏰ [6:54:23 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 6:54:23 pm
+🗑️ Delete threshold: 10 minute(s) ago (6:44:23 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+[0mGET /api/workshops/active [36m304[0m 3.297 ms - -[0m
+[0mGET /api/blogs?limit=6 [36m304[0m 3.782 ms - -[0m
+[0mGET /api/workshops/active [36m304[0m 2.756 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [32m200[0m 1.711 ms - 503401[0m
+⏰ [6:59:23 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 6:59:23 pm
+🗑️ Delete threshold: 10 minute(s) ago (6:49:23 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+[0mOPTIONS /api/auth/me [32m200[0m 0.086 ms - 0[0m
+[0mOPTIONS /api/auth/me [32m200[0m 0.044 ms - 0[0m
+[0mGET /api/auth/me [36m304[0m 4.269 ms - -[0m
+[0mGET /api/auth/me [36m304[0m 2.263 ms - -[0m
+[0mOPTIONS /api/blogs/admin/all [32m200[0m 0.074 ms - 0[0m
+[0mOPTIONS /api/blogs/admin/all [32m200[0m 0.238 ms - 0[0m
+[0mGET /api/blogs/admin/all [36m304[0m 4.497 ms - -[0m
+[0mGET /api/blogs/admin/all [36m304[0m 3.815 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.410 ms - -[0m
+⏰ [7:04:23 pm] Running scheduled cleanup...
+🧹 Starting cleanup (DELETE) at: 7:04:23 pm
+🗑️ Delete threshold: 10 minute(s) ago (6:54:23 pm)
+📊 Total pending registrations in system: 0
+🔍 Finding registrations to DELETE...
+📊 Found 0 registrations to DELETE
+✅ No registrations to delete
+✅ Scheduled cleanup: No registrations to delete
+[0mGET /api/workshops/active [36m304[0m 1.587 ms - -[0m
+[0mGET /api/blogs?limit=6 [36m304[0m 2.602 ms - -[0m
+[0mGET /api/workshops/active [36m304[0m 1.735 ms - -[0m
+[0mGET /uploads/blogs/blog-1789715313293-809295031.jpeg [36m304[0m 0.535 ms - -[0m

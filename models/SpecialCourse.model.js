@@ -69,7 +69,7 @@ const SpecialCourseSchema = new mongoose.Schema({
     // Registration Status
     status: {
         type: String,
-        enum: ['pending_payment', 'registered', 'expired', 'cancelled'],
+        enum: ['pending_payment', 'payment_confirming', 'registered', 'expired', 'cancelled'],
         default: 'pending_payment'
     },
     payment_status: {

@@ -52,8 +52,8 @@ const normalizeBlog = (blog) => {
     cardStyle: d.cardStyle || 'default',
     themeColor: d.themeColor || '#9c29b2',
     backgroundColor: d.backgroundColor || '#ffffff',
-    textColor: d.textColor || '#2d3748',
-    excerptColor: d.excerptColor || '#6b7280',
+    textColor: d.textColor || '#4A3C31',
+    excerptColor: d.excerptColor || '#5A5A5A',
     metaColor: d.metaColor || '#9c29b2',
     buttonColor: d.buttonColor || '#9c29b2',
     buttonTextColor: d.buttonTextColor || '#ffffff',
@@ -144,6 +144,32 @@ const renderImage = (block) => {
 
 const renderDivider = () => `<hr class="blog-divider" />`;
 
+const renderKeyTakeaways = (block) => {
+  const items = (block.takeawayItems || []).map(i => `<li>${escapeHtml(i)}</li>`).join('');
+  return `
+              <div class="key-takeaways-box">
+                <div class="key-takeaways-title">
+                  <i class="fas fa-lightbulb" style="color:#ff6b00;"></i> Key Takeaways from This Article
+                </div>
+                <ul class="key-takeaways-list">
+                  ${items}
+                </ul>
+              </div>`;
+};
+
+const renderBenefitGrid = (block) => {
+  const cards = (block.benefitCards || []).map(card => `
+                <div class="benefit-card">
+                  <div class="benefit-icon"><i class="${escapeHtml(card.icon || 'fas fa-check')}"></i></div>
+                  <h4>${escapeHtml(card.title)}</h4>
+                  <p>${escapeHtml(card.text)}</p>
+                </div>`).join('');
+  return `
+              <div class="benefit-grid">
+${cards}
+              </div>`;
+};
+
 const renderBlock = (block, design) => {
   switch (block.type) {
     case 'heading': return renderHeading(block, design);
@@ -151,6 +177,8 @@ const renderBlock = (block, design) => {
     case 'quote': return renderQuote(block, design);
     case 'image': return renderImage(block);
     case 'divider': return renderDivider();
+    case 'key-takeaways': return renderKeyTakeaways(block);
+    case 'benefit-grid': return renderBenefitGrid(block);
     case 'paragraph':
     default: return renderParagraph(block, design);
   }
@@ -159,64 +187,199 @@ const renderBlock = (block, design) => {
 // ==================== CSS ====================
 
 const pageStyles = (design) => `
-      /* Blog detail custom design tokens */
-      .blog-single .blog-content p {
-        font-size: 1rem;
-        line-height: 1.9;
-        margin-bottom: 18px;
-      }
+    .blog-detail-hero {
+      position: relative;
+      background: linear-gradient(180deg, #f7faff 0%, #ffffff 100%);
+      padding: 150px 0 50px;
+      overflow: hidden;
+    }
+    .blog-detail-hero::before {
+      content: ''; position: absolute; top: -60px; right: -60px;
+      width: 380px; height: 380px; border-radius: 50%;
+      background: rgba(3, 67, 149, 0.04);
+      animation: heroBlob1 12s ease-in-out infinite; pointer-events: none;
+    }
+    .blog-detail-hero::after {
+      content: ''; position: absolute; bottom: -40px; left: -40px;
+      width: 300px; height: 300px; border-radius: 50%;
+      background: rgba(255, 107, 0, 0.04);
+      animation: heroBlob2 14s ease-in-out infinite; pointer-events: none;
+    }
+    .article-meta-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 16px 28px; margin-top: 24px; padding: 14px 24px;
+      background: #ffffff; border-radius: 50px;
+      box-shadow: 0 4px 20px rgba(3, 67, 149, 0.06);
+      width: fit-content; margin-left: auto; margin-right: auto;
+    }
+    .article-meta-item {
+      display: flex; align-items: center; gap: 8px;
+      font-family: 'Catamaran', sans-serif; font-size: 13.5px; font-weight: 600; color: #555;
+    }
+    .article-meta-item i { color: #034395; font-size: 13px; }
+    .meta-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid #ccdaf5; }
 
-      .blog-block-heading {
-        font-family: 'Baloo 2', cursive;
-        font-weight: 700;
-        line-height: 1.35;
-        margin: 30px 0 14px;
-      }
+    .article-featured-img-wrap {
+      position: relative; border-radius: 24px; overflow: hidden;
+      box-shadow: 0 12px 36px rgba(3, 67, 149, 0.12); margin-bottom: 36px;
+    }
+    .article-featured-img-wrap img {
+      width: 100%; height: auto; max-height: 480px; object-fit: cover; display: block;
+      transition: transform 0.6s ease;
+    }
+    .article-featured-img-wrap:hover img { transform: scale(1.03); }
 
-      .blog-inner-list {
-        background: #f8f7ff;
-        border-radius: 14px;
-        padding: 22px 28px;
-        margin: 24px 0;
-        --list-accent: ${design.themeColor};
-      }
+    .key-takeaways-box {
+      background: linear-gradient(135deg, #e8f0fb 0%, #f4f8fe 100%);
+      border-left: 4px solid #034395; border-radius: 18px;
+      padding: 26px 30px; margin-bottom: 36px;
+      box-shadow: 0 4px 20px rgba(3, 67, 149, 0.05);
+    }
+    .key-takeaways-title {
+      font-family: 'Baloo 2', cursive; font-size: 20px; font-weight: 800; color: #034395;
+      margin-bottom: 14px; display: flex; align-items: center; gap: 10px;
+    }
+    .key-takeaways-list { list-style: none; padding: 0; margin: 0; }
+    .key-takeaways-list li {
+      position: relative; padding-left: 28px; margin-bottom: 10px;
+      font-family: 'Catamaran', sans-serif; font-size: 15.5px; color: #333; line-height: 1.6;
+    }
+    .key-takeaways-list li::before {
+      content: '\\f058'; font-family: 'Font Awesome 5 Free'; font-weight: 900;
+      position: absolute; left: 0; top: 2px; color: #ff6b00; font-size: 16px;
+    }
 
-      .blog-inner-list ul,
-      .blog-inner-list ol {
-        margin: 0;
-        padding-left: 20px;
-      }
+    .article-body-content p {
+      font-family: 'Catamaran', sans-serif; font-size: 17px; color: #444; line-height: 1.8; margin-bottom: 22px;
+    }
+    .article-body-content h2 {
+      font-family: 'Baloo 2', cursive; font-size: 28px; font-weight: 800; color: #1a1a2e;
+      margin: 36px 0 16px; line-height: 1.3;
+    }
+    .article-body-content h3 {
+      font-family: 'Baloo 2', cursive; font-size: 22px; font-weight: 700; color: #034395;
+      margin: 28px 0 14px; line-height: 1.35;
+    }
 
-      .blog-inner-list li {
-        padding: 6px 0;
-        font-weight: 500;
-      }
+    .benefit-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin: 32px 0;
+    }
+    .benefit-card {
+      display: block;
+      background: #ffffff; border: 1px solid #eef2f8; border-radius: 18px; padding: 22px;
+      box-shadow: 0 4px 16px rgba(3, 67, 149, 0.05); transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .benefit-card:hover { transform: translateY(-5px); box-shadow: 0 12px 28px rgba(3, 67, 149, 0.12); }
+    .benefit-icon {
+      width: 46px; height: 46px; border-radius: 12px; background: #e8f0fb; color: #034395;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 14px;
+    }
+    .benefit-card:nth-child(even) .benefit-icon { background: #fff3e8; color: #ff6b00; }
+    .benefit-card h4 { font-family: 'Baloo 2', cursive; font-size: 18px; font-weight: 800; color: #1a1a2e; margin-bottom: 6px; }
+    .benefit-card p { font-family: 'Catamaran', sans-serif; font-size: 14px; color: #666; line-height: 1.55; margin: 0; }
 
-      .blog-list-check ul { list-style: none; padding-left: 4px; }
-      .blog-list-check li::before {
-        content: "\\2713";
-        color: var(--list-accent);
-        font-weight: 800;
-        margin-right: 10px;
-      }
+    .article-quote, .block-quote {
+      background: linear-gradient(135deg, #fff3e8 0%, #fffaf5 100%);
+      border-left: 4px solid #ff6b00; border-radius: 18px; padding: 26px 30px;
+      margin: 32px 0; position: relative;
+    }
+    .article-quote p, .block-quote p {
+      font-family: 'Baloo 2', cursive; font-size: 19px; font-weight: 700; color: #222;
+      line-height: 1.6; margin: 0 0 10px; font-style: italic;
+    }
+    .article-quote cite, .block-quote cite {
+      font-family: 'Catamaran', sans-serif; font-size: 13.5px; font-weight: 700; color: #ff6b00; font-style: normal;
+    }
 
-      .blog-list-arrow ul { list-style: none; padding-left: 4px; }
-      .blog-list-arrow li::before {
-        content: "\\2192";
-        color: var(--list-accent);
-        font-weight: 800;
-        margin-right: 10px;
-      }
+    .tags-share-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 20px 0; border-top: 1px solid #eee; border-bottom: 1px solid #eee; margin: 40px 0;
+    }
+    .tag-pill {
+      display: inline-block; background: #f0f4fa; color: #034395; font-family: 'Catamaran', sans-serif;
+      font-size: 13px; font-weight: 600; padding: 5px 14px; border-radius: 30px; text-decoration: none; margin-right: 6px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .tag-pill:hover { background: #034395; color: #fff; }
+    .share-btn {
+      width: 36px; height: 36px; border-radius: 50%; background: #f4f4f6; color: #555;
+      display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+      transition: all 0.2s; font-size: 14px;
+    }
+    .share-btn:hover { background: #ff6b00; color: #fff; transform: translateY(-2px); }
 
-      .blog-figure { margin: 26px 0; }
-      .blog-figure img { max-width: 100%; height: auto; }
+    .author-box {
+      background: #ffffff; border-radius: 20px; padding: 28px;
+      box-shadow: 0 6px 24px rgba(3, 67, 149, 0.08); display: flex; align-items: center; gap: 20px;
+      margin-bottom: 40px; border: 1px solid #eef2f8;
+    }
+    .author-img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 3px solid #ccdaf5; }
+    .author-name { font-family: 'Baloo 2', cursive; font-size: 20px; font-weight: 800; color: #1a1a2e; margin-bottom: 4px; }
+    .author-title { font-family: 'Catamaran', sans-serif; font-size: 13px; font-weight: 700; color: #ff6b00; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+    .author-bio { font-family: 'Catamaran', sans-serif; font-size: 14.5px; color: #666; line-height: 1.6; margin: 0; }
 
-      .blog-divider {
-        border: 0;
-        height: 1px;
-        background: linear-gradient(90deg, transparent, ${design.themeColor}55, transparent);
-        margin: 34px 0;
-      }`;
+    .sidebar-widget {
+      background: #ffffff; border-radius: 20px; padding: 26px;
+      box-shadow: 0 4px 20px rgba(3, 67, 149, 0.06); border: 1px solid #eef2f8; margin-bottom: 28px;
+    }
+    .widget-title {
+      font-family: 'Baloo 2', cursive; font-size: 20px; font-weight: 800; color: #1a1a2e;
+      margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid #e8f0fb; position: relative;
+    }
+    .widget-title::after {
+      content: ''; position: absolute; bottom: -2px; left: 0; width: 40px; height: 2px; background: #ff6b00;
+    }
+
+    .cta-widget {
+      background: linear-gradient(135deg, #034395 0%, #1a6fd4 100%);
+      color: #fff; border-radius: 24px; padding: 32px 24px; text-align: center; position: relative; overflow: hidden;
+      box-shadow: 0 12px 32px rgba(3, 67, 149, 0.25);
+    }
+    .cta-widget h3 { font-family: 'Baloo 2', cursive; font-size: 24px; font-weight: 800; color: #fff; margin-bottom: 10px; }
+    .cta-widget p { font-family: 'Catamaran', sans-serif; font-size: 14.5px; color: rgba(255,255,255,0.9); line-height: 1.6; margin-bottom: 22px; }
+    .cta-btn {
+      display: inline-block; width: 100%; background: linear-gradient(135deg, #ff6b00, #ff8c35);
+      color: #fff; font-family: 'Baloo 2', cursive; font-size: 16px; font-weight: 700;
+      padding: 13px 20px; border-radius: 30px; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 16px rgba(255, 107, 0, 0.35); text-align: center;
+    }
+    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255, 107, 0, 0.45); color: #fff; }
+
+    .pop-post-item {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 16px; text-decoration: none;
+    }
+    .pop-post-img { width: 68px; height: 68px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+    .pop-post-title { font-family: 'Baloo 2', cursive; font-size: 15px; font-weight: 700; color: #1a1a2e; line-height: 1.35; margin-bottom: 4px; transition: color 0.2s; }
+    .pop-post-item:hover .pop-post-title { color: #034395; }
+    .pop-post-date { font-family: 'Catamaran', sans-serif; font-size: 12px; color: #888; }`;
+
+const formatHeroTitle = (titleStr) => {
+  const str = String(titleStr || '').trim();
+  if (!str) return 'Blog Post';
+  if (/<[a-z][\s\S]*>/i.test(str)) return str;
+
+  const words = str.split(/\s+/);
+  if (words.length <= 2) {
+    return `<span class="accent">${escapeHtml(str)}</span>`;
+  }
+  const highlightCount = Math.min(Math.max(2, Math.ceil(words.length * 0.4)), 5);
+  const mainWords = words.slice(0, words.length - highlightCount).join(' ');
+  const accentWords = words.slice(words.length - highlightCount).join(' ');
+
+  return `${escapeHtml(mainWords)} <span class="accent">${escapeHtml(accentWords)}</span>`;
+};
+
+const formatEyebrow = (category) => {
+  const cat = String(category || 'Child Development').trim();
+  const catLower = cat.toLowerCase();
+  let icon = '🎨';
+  if (catLower.includes('development') || catLower.includes('brain') || catLower.includes('child')) icon = '🧠';
+  else if (catLower.includes('academy') || catLower.includes('guide') || catLower.includes('review')) icon = '🏛️';
+  else if (catLower.includes('parent')) icon = '👨‍👩‍👧';
+  else if (catLower.includes('craft') || catLower.includes('art')) icon = '🎨';
+
+  return `<div class="page-eyebrow eyebrow-blue">${icon} ${escapeHtml(cat)}</div>`;
+};
 
 // ==================== HTML TEMPLATE ====================
 
@@ -235,16 +398,12 @@ const generateHtml = (blog, extras = {}) => {
     return `${day}${suffix} ${month}, ${d.getFullYear()}`;
   };
 
-  // Meta line mirrors the reference page: date | author | category + tags in one span
   const metaParts = [];
-  if (design.showDate) metaParts.push(`<span><i class="fal fa-calendar-alt"></i><a href="#">${formatDate(b.publishedAt)}</a></span>`);
-  if (design.showAuthor) metaParts.push(`<span><i class="fal fa-user-tag"></i>by <a href="#">${escapeHtml(b.author)}</a></span>`);
-  if ((design.showCategory && b.category) || b.tags.length) {
-    const catLinks = [
-      ...(design.showCategory && b.category ? [escapeHtml(b.category)] : []),
-      ...b.tags.map((t) => escapeHtml(t))
-    ].map((l) => `<a href="blog.html">${l}</a>`).join('');
-    metaParts.push(`<span><i class="fal fa-folder-open"></i>${catLinks}</span>`);
+  if (design.showAuthor) metaParts.push(`<div class="article-meta-item"><img src="assets/img/blog/author-1.webp" alt="${escapeHtml(b.author)}" class="meta-avatar"><span>By ${escapeHtml(b.author)}</span></div>`);
+  if (design.showDate) metaParts.push(`<div class="article-meta-item"><i class="fas fa-calendar-alt"></i><span>${formatDate(b.publishedAt)}</span></div>`);
+  metaParts.push(`<div class="article-meta-item"><i class="fas fa-clock"></i><span>5 min read</span></div>`);
+  if (design.showCategory && b.category) {
+    metaParts.push(`<div class="article-meta-item"><i class="fas fa-folder-open"></i><span>${escapeHtml(b.category)}</span></div>`);
   }
 
   const bodyHtml = b.blocks.length
@@ -252,30 +411,21 @@ const generateHtml = (blog, extras = {}) => {
     : (b.excerpt ? `<p>${escapeHtml(b.excerpt)}</p>` : '');
 
   const tagCloud = b.tags.length
-    ? b.tags.map((t) => `<a href="#">${escapeHtml(t)}</a>`).join('\n                      ')
-    : '';
+    ? b.tags.map((t) => `<a href="#" class="tag-pill">${escapeHtml(t)}</a>`).join('\n                  ')
+    : `<a href="#" class="tag-pill">Fine Motor Skills</a>\n                  <a href="#" class="tag-pill">Creativity</a>\n                  <a href="#" class="tag-pill">Child Development</a>`;
 
   const shareUrl = `https://www.lilsculpr.com/${b.pageUrl}`;
 
-  // Footer "Our Blogs" recent-post widget (top published posts, excluding current)
-  const recentPostHtml = recentPosts.slice(0, 2).map((p) => {
+  const recentPostHtml = recentPosts.slice(0, 3).map((p) => {
     const np = normalizeBlog(p);
-    return `                  <div class="recent-post">
-                    <div class="media-img">
-                      <a href="${escapeHtml(np.pageUrl)}">
-                        <img src="${escapeHtml(np.coverImage || 'assets/img/claymodeling/blog2.webp')}" alt="${escapeHtml(np.title)}" width="80" height="80" loading="lazy" />
-                      </a>
-                    </div>
-                    <div class="media-body">
-                      <div class="recent-post-meta">
-                        <a href="blog.html"><i class="fal fa-calendar-alt"></i> ${formatDateShort(np.publishedAt)}</a>
-                      </div>
-                      <h4 class="post-title">
-                        <a href="${escapeHtml(np.pageUrl)}">${escapeHtml(np.title)}</a>
-                      </h4>
-                    </div>
-                  </div>`;
-  }).join('\n\n');
+    return `                <a href="${escapeHtml(np.pageUrl)}" class="pop-post-item">
+                  <img src="${escapeHtml(np.coverImage || 'assets/img/blog/blog-2.webp')}" alt="${escapeHtml(np.title)}" class="pop-post-img">
+                  <div>
+                    <div class="pop-post-title">${escapeHtml(np.title)}</div>
+                    <div class="pop-post-date"><i class="fas fa-calendar-alt" style="color:#ff6b00;margin-right:4px;"></i> ${formatDateShort(np.publishedAt)}</div>
+                  </div>
+                </a>`;
+  }).join('\n');
 
   return `<!doctype html>
 <html class="no-js" lang="en">
@@ -302,13 +452,13 @@ const generateHtml = (blog, extras = {}) => {
     <meta property="og:title" content="${escapeHtml(b.title)}" />
     <meta property="og:description" content="${escapeHtml(b.metaDescription)}" />
     <meta property="og:url" content="${shareUrl}" />
-    <meta property="og:image" content="${escapeHtml(b.coverImage || 'assets/img/logo.webp')}" />
+    <meta property="og:image" content="${escapeHtml(b.coverImage || 'assets/img/blog/blog-1.webp')}" />
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:title" content="${escapeHtml(b.title)}" />
     <meta property="twitter:description" content="${escapeHtml(b.metaDescription)}" />
-    <meta property="twitter:image" content="${escapeHtml(b.coverImage || 'assets/img/logo.webp')}" />
+    <meta property="twitter:image" content="${escapeHtml(b.coverImage || 'assets/img/blog/blog-1.webp')}" />
     <link rel="canonical" href="${shareUrl}" />
 
     <!-- Google Tag Manager -->
@@ -327,7 +477,7 @@ const generateHtml = (blog, extras = {}) => {
 
     <!-- Favicons -->
     <link rel="icon" href="favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="android-chrome-192x192.png" />
@@ -340,24 +490,14 @@ const generateHtml = (blog, extras = {}) => {
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Catamaran:wght@100;200;300;400;500;600;700;800;900&display=swap"
-      media="print"
-      onload="this.media = 'all'"
     />
 
-    <!-- Critical CSS -->
+    <!-- Styles -->
     <link rel="stylesheet" href="assets/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="assets/css/style.min.css" />
-
-    <!-- Plugin CSS -->
-    <link rel="stylesheet" href="assets/css/fontawesome.min.css" media="print" onload="this.media = 'all'" />
-    <link rel="stylesheet" href="assets/css/magnific-popup.min.css" media="print" onload="this.media = 'all'" />
-    <link rel="stylesheet" href="assets/css/slick.min.css" media="print" onload="this.media = 'all'" />
-
-    <noscript>
-      <link rel="stylesheet" href="assets/css/fontawesome.min.css" />
-      <link rel="stylesheet" href="assets/css/magnific-popup.min.css" />
-      <link rel="stylesheet" href="assets/css/slick.min.css" />
-    </noscript>
+    <link rel="stylesheet" href="assets/css/fontawesome.min.css" />
+    <link rel="stylesheet" href="assets/css/slick.min.css" />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/custom.css" />
 
     <!-- Facebook Pixel -->
     <script>
@@ -395,6 +535,9 @@ ${pageStyles(design)}
   </head>
 
   <body>
+    <!-- Preloader -->
+    <div class="preloader"><div class="preloader-inner"><img src="assets/img/logo.webp" alt="Lil Sculpr" width="188"></div></div>
+
     <!-- Google Tag Manager (noscript) -->
     <noscript
       ><iframe
@@ -412,346 +555,120 @@ ${pageStyles(design)}
         src="https://www.facebook.com/tr?id=886450287373984&ev=PageView&noscript=1"
     /></noscript>
 
-    <!-- Search Popup -->
-    <div class="popup-search-box d-none d-lg-block">
-      <button class="searchClose border-theme text-theme">
-        <i class="fal fa-times"></i>
-      </button>
-      <form action="#">
-        <input type="text" class="border-theme" placeholder="What are you looking for" />
-        <button type="submit"><i class="fal fa-search"></i></button>
-      </form>
-    </div>
+    <script src="assets/js/header.js"></script>
 
-    <!-- Mobile Menu -->
-    <div class="vs-menu-wrapper">
-      <div class="vs-menu-area">
-        <button class="vs-menu-toggle" aria-label="Open mobile menu">
-          <i class="fal fa-times"></i>
-        </button>
-        <div class="mobile-logo">
-          <a href="index.html"><img src="assets/img/logo.webp" alt="Lil Sculpr Logo" /></a>
-        </div>
-        <div class="vs-mobile-menu">
-          <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="about.html">About</a></li>
-            <li><a href="classes.html">Classes</a></li>
-            <li><a href="gallery.html">Gallery</a></li>
-            <li><a href="blog.html">Blog</a></li>
-            <li><a href="awards.html">Awards</a></li>
-            <li><a href="contact.html">Contact</a></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- Header -->
-    <header class="vs-header">
-      <div class="header-top-area d-none d-lg-block">
-        <div class="container">
-          <div class="row align-items-center justify-content-between">
-            <div class="col-auto">
-              <div class="header-links">
-                <ul>
-                  <li><i class="fal fa-clock"></i>3:00 pm - 8:00 pm - Tue - Sun</li>
-                  <li>
-                    <i class="fal fa-phone"></i
-                    ><a href="tel:+919600443185">+91 96 00 44 31 85</a>
-                  </li>
-                  <li>
-                    <i class="fal fa-map-marker-alt"></i>468 A, C sector, 2nd Street, AE
-                    Block, Anna Nagar West Extension, Chennai - 600101
-                  </li>
-                </ul>
-              </div>
-            </div>
-            <div class="col-auto">
-              <div class="header-social">
-                <ul>
-                  <li>
-                    <a href="https://www.facebook.com/profile.php?id=61583300934216"
-                      ><i class="fab fa-facebook-f"></i
-                    ></a>
-                  </li>
-                  <li>
-                    <a href="https://www.pinterest.com/lilsculpr/"
-                      ><i class="fab fa-pinterest-p"></i
-                    ></a>
-                  </li>
-                  <li>
-                    <a href="https://www.instagram.com/lilsculpr/"
-                      ><i class="fab fa-instagram"></i
-                    ></a>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="sticky-wrapper">
-        <div class="sticky-active">
-          <div class="header-menu-area">
-            <div class="container position-relative">
-              <div class="row gx-20 align-items-center justify-content-between">
-                <div class="col-auto">
-                  <div class="header-logo">
-                    <a href="index.html">
-                      <img src="assets/img/logo.webp" alt="Lil Sculpr Logo" />
-                    </a>
-                  </div>
-                </div>
-                <div class="col-auto">
-                  <nav class="main-menu menu-style1 d-none d-lg-inline-block">
-                    <ul>
-                      <li><a href="index.html">Home</a></li>
-                      <li><a href="about.html">About</a></li>
-                      <li><a href="./classes.html">Classes</a></li>
-                      <li><a href="gallery.html">Gallery</a></li>
-                      <li><a href="./blog.html">Blog</a></li>
-                      <li><a href="./workshops.html">Workshop</a></li>
-                      <li><a href="awards.html">Awards</a></li>
-                    </ul>
-                  </nav>
-                  <button
-                    type="button"
-                    class="vs-menu-toggle d-block d-lg-none"
-                    aria-label="Open mobile menu"
-                  >
-                    <i class="fal fa-bars" aria-hidden="true"></i> Menu
-                  </button>
-                </div>
-                <div class="col-auto d-none d-xl-block">
-                  <div class="header-button">
-                    <a href="contact.html" class="vs-btn wave-btn">Contact Us</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <!-- Breadcrumb -->
-    <div class="breadcumb-wrapper" data-bg-src="assets/img/claymodeling/coverimg.webp">
-      <div class="container">
-        <div class="breadcumb-content">
-          <h1 class="breadcumb-title">${escapeHtml(b.title)}</h1>
-          <ul class="breadcumb-menu">
-            <li><a href="index.html">Home</a></li>
-            <li class="active">${escapeHtml(b.title)}</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!--======== Blog Section ========-->
-    <section class="vs-blog-wrapper blog-details space-page">
-      <div class="container">
-        <div class="row gx-60">
-          <div class="">
-            <article class="vs-blog blog-single wow fadeInUp" data-wow-delay="0.1s">
-              ${b.coverImage && design.showImage ? `<div class="blog-img">
-                  <img src="${escapeHtml(b.coverImage)}" alt="${escapeHtml(b.title)}" />
-                </div>` : ''}
-              <div class="blog-content">
-                <div class="blog-meta">
-                  ${metaParts.join('\n                  ')}
-                </div>
-
-                <h2 class="blog-title">${escapeHtml(b.title)}</h2>
-                ${bodyHtml}
-              </div>
-
-              ${b.tags.length || true ? `
-              <!-- Share Links -->
-              <div class="share-links clearfix wow fadeInUp" data-wow-delay="0.1s">
-                <div class="row justify-content-between">
-                  <div class="col-md-auto">
-                    ${b.tags.length ? `<span class="share-links-title">Tags: </span>
-                    <div class="tagcloud">
-                      ${tagCloud}
-                    </div>` : ''}
-                  </div>
-                  <div class="col-md-auto text-md-end">
-                    <span class="share-links-title">Share Now:</span>
-                    <ul class="multi-social">
-                      <li>
-                        <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}" target="_blank" rel="noopener"><i class="fab fa-facebook-f"></i></a>
-                      </li>
-                      <li>
-                        <a href="https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(b.title)}" target="_blank" rel="noopener"><i class="fab fa-twitter"></i></a>
-                      </li>
-                      <li>
-                        <a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}" target="_blank" rel="noopener"><i class="fab fa-linkedin-in"></i></a>
-                      </li>
-                      <li>
-                        <a href="https://wa.me/?text=${encodeURIComponent(b.title + ' ' + shareUrl)}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i></a>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </div>` : ''}
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-    <!--======== / Blog Section ========-->
-
-    <!-- Footer -->
-    <footer class="footer-wrapper footer-layout3" data-bg-src="assets/img/bg/footer-4.webp">
-      <div class="widget-area">
-        <div class="container">
-          <div class="row justify-content-between">
-            <div class="col-xl-auto col-md-6 wow fadeInUp" data-wow-delay="0.1s">
-              <div class="widget footer-widget">
-                <div class="vs-widget-about">
-                  <div class="about-logo">
-                    <a href="index.html">
-                      <img
-                        src="./assets/img/logo.webp"
-                        alt="Lil Sculpr Logo"
-                        width="180"
-                        height="60"
-                        loading="lazy"
-                      />
-                    </a>
-                  </div>
-                  <p class="about-text">
-                    Lil Sculpr offers fun and structured clay modelling classes for kids in
-                    Chennai. Learn clay art from basics to advanced with expert guidance.
-                  </p>
-                  <div class="multi-social">
-                    <a href="https://www.facebook.com/profile.php?id=61583300934216"
-                      ><i class="fab fa-facebook-f"></i
-                    ></a>
-                    <a href="https://www.pinterest.com/lilsculpr/"
-                      ><i class="fab fa-pinterest-p"></i
-                    ></a>
-                    <a href="https://www.instagram.com/lilsculpr/"
-                      ><i class="fab fa-instagram"></i
-                    ></a>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-xl-auto col-md-6 wow fadeInUp" data-wow-delay="0.1s">
-              <div class="widget footer-widget widget_nav_menu">
-                <h4 class="widget_title">Details Info</h4>
-                <ul class="menu">
-                  <li><a href="classes.html">Classes</a></li>
-                  <li><a href="contact.html">Appointment</a></li>
-                  <li><a href="about.html">About Us</a></li>
-                  <li><a href="gallery.html">Gallery</a></li>
-                  <li><a href="return-refund-policy.html">Return &amp; Refund Policy</a></li>
-                  <li><a href="terms-and-conditions.html">Terms &amp; Conditions</a></li>
-                  <li><a href="privacy-policy.html">Privacy Policy</a></li>
-                </ul>
-              </div>
-            </div>
-${recentPostHtml ? `
-            <div class="col-xl-auto col-md-6 wow fadeInUp" data-wow-delay="0.1s">
-              <div class="widget footer-widget">
-                <h4 class="widget_title">Our Blogs</h4>
-                <div class="recent-post-wrap">
-${recentPostHtml}
-                </div>
-              </div>
-            </div>` : ''}
-            <div class="col-xl-auto col-md-6 wow fadeInUp" data-wow-delay="0.1s">
-              <div class="widget footer-widget">
-                <h3 class="widget_title">Contact Us</h3>
-                <div class="vs-widget-contact">
-                  <p class="footer-info">
-                    <i class="fas fa-map-marker-alt"></i>468 A, C sector, 2nd Street, AE
-                    Block, Anna Nagar West Extension, Chennai - 600101
-                  </p>
-                  <p class="footer-info">
-                    <i class="fas fa-envelope"></i
-                    ><a href="mailto:lilsculpr@gmail.com">lilsculpr@gmail.com</a>
-                  </p>
-                  <p class="footer-info">
-                    <i class="fas fa-phone-alt"></i
-                    ><a href="tel:+919600443185">+91 96 00 44 31 85</a>
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="footer-copyright">
-        <div class="container">
-          <p class="copyright">
-            &copy; Lil Sculpr. All Rights Reserved. |
-            <a href="https://www.swiflare.com/">Designed &amp; Developed by Swiflare Ai Innovations</a>
+    <main>
+      <!-- HERO SECTION -->
+      <section class="blog-detail-hero">
+        <div class="container text-center">
+          ${formatEyebrow(b.category)}
+          <h1 class="page-hero-title" style="max-width:860px;margin:0 auto 16px;">
+            ${formatHeroTitle(b.title)}
+          </h1>
+          <p class="page-hero-subtitle" style="max-width:700px;">
+            ${escapeHtml(b.excerpt)}
           </p>
+          <div class="article-meta-bar">
+            ${metaParts.join('\n            ')}
+          </div>
         </div>
-      </div>
-    </footer>
+      </section>
 
-    <!-- Scroll To Top -->
-    <a href="#" class="scrollToTop scroll-btn"><i class="fas fa-chevron-up"></i></a>
-    <a href="https://wa.me/919600443185" class="whatsapp-float" target="_blank">
-      <i class="fab fa-whatsapp"></i>
-      <div class="whatsapp-tooltip">Tap to Book Free Assessment</div>
-    </a>
+      <!-- ARTICLE MAIN CONTENT SECTION -->
+      <section style="padding: 40px 0 90px; background: #ffffff;">
+        <div class="container">
+          <div class="row g-5">
+            <!-- Main Article Column (Left 8 cols) -->
+            <div class="col-lg-8">
+              <article class="article-body-content">
+                
+                ${design.showImage ? `<div class="article-featured-img-wrap">
+                  <img src="${escapeHtml(b.coverImage || 'assets/img/blog/blog-1.webp')}" alt="${escapeHtml(b.title)}">
+                </div>` : ''}
 
-    <!-- Spinner Popup -->
-    <div class="spinner-popup d-none active" id="spinner-popup">
-      <div class="popup-header">
-        <h2 class="popup-title">Spin &amp; Win Amazing Prizes!</h2>
-        <button class="close-popup" id="close-popup">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
+                ${bodyHtml}
 
-      <div class="wheel-container">
-        <div class="wheel-wrapper">
-          <div class="pointer"></div>
-          <canvas id="wheel" width="500" height="500"></canvas>
+                <!-- Tags and Share Row -->
+                <div class="tags-share-bar">
+                  <div>
+                    <span style="font-family:'Baloo 2',cursive;font-size:15px;font-weight:700;color:#333;margin-right:8px;">Tags:</span>
+                    ${tagCloud}
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="font-family:'Baloo 2',cursive;font-size:15px;font-weight:700;color:#333;margin-right:4px;">Share:</span>
+                    <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}" target="_blank" class="share-btn" title="Share on Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(b.title + ' ' + shareUrl)}" target="_blank" class="share-btn" title="Share on WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                    <a href="https://pinterest.com/pin/create/button/?url=${encodeURIComponent(shareUrl)}" target="_blank" class="share-btn" title="Share on Pinterest"><i class="fab fa-pinterest-p"></i></a>
+                  </div>
+                </div>
+
+                <!-- Author Bio -->
+                <div class="author-box">
+                  <img src="assets/img/blog/author-1.webp" alt="Author" class="author-img">
+                  <div>
+                    <div class="author-name">${escapeHtml(b.author)}</div>
+                    <div class="author-title">${escapeHtml(b.authorRole || 'Child Development Specialist & Lead Instructor')}</div>
+                    <p class="author-bio">
+                      Sharing knowledge and stories from Lil Sculpr Clay Modeling Academy.
+                    </p>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Sidebar Column (Right 4 cols) -->
+            <div class="col-lg-4">
+              <div style="position:sticky;top:100px;">
+                
+                <!-- CTA Widget -->
+                <div class="cta-widget mb-4">
+                  <div style="font-size:32px;margin-bottom:8px;">🎨</div>
+                  <h3>Book a Free Trial Class</h3>
+                  <p>Give your child the gift of creative hands-on learning. Join a trial session at our Anna Nagar Chennai studio!</p>
+                  <a href="enroll.html" class="cta-btn">Register Free Trial <i class="fas fa-arrow-right" style="margin-left:6px;"></i></a>
+                </div>
+
+                <!-- Popular / Other Blogs Widget -->
+                ${recentPostHtml ? `
+                <div class="sidebar-widget">
+                  <h4 class="widget-title">Related Articles</h4>
+                  ${recentPostHtml}
+                </div>` : ''}
+
+                <!-- Quick Highlights Widget -->
+                <div class="sidebar-widget">
+                  <h4 class="widget-title">Why Lil Sculpr?</h4>
+                  <ul style="list-style:none;padding:0;margin:0;font-family:'Catamaran',sans-serif;font-size:14.5px;color:#555;">
+                    <li style="margin-bottom:10px;display:flex;align-items:center;gap:10px;">
+                      <i class="fas fa-check-circle" style="color:#034395;"></i> 12-Level Structured Curriculum
+                    </li>
+                    <li style="margin-bottom:10px;display:flex;align-items:center;gap:10px;">
+                      <i class="fas fa-check-circle" style="color:#ff6b00;"></i> 15+ National Awards &amp; Honors
+                    </li>
+                    <li style="margin-bottom:10px;display:flex;align-items:center;gap:10px;">
+                      <i class="fas fa-check-circle" style="color:#034395;"></i> 565+ Happy Students Trained
+                    </li>
+                    <li style="display:flex;align-items:center;gap:10px;">
+                      <i class="fas fa-check-circle" style="color:#ff6b00;"></i> Certified Non-Toxic Materials
+                    </li>
+                  </ul>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
         </div>
-      </div>
+      </section>
+    </main>
 
-      <div class="controls">
-        <button id="spin-btn">
-          <i class="fas fa-play-circle"></i> Spin the Wheel
-        </button>
-      </div>
-    </div>
+    <a href="https://wa.me/919600443185" class="whatsapp-float" target="_blank" title="Chat on WhatsApp"><i class="fab fa-whatsapp"></i></a>
 
-    <!-- Winner Popup -->
-    <div class="winner-popup" id="winner-popup">
-      <h2 class="winner-title"> You Won! </h2>
-      <p class="winner-text" id="winner-text">You won: Free Trial Class</p>
-      <div class="winner-actions">
-        <button class="winner-btn claim-btn" id="claim-btn">Claim Prize</button>
-        <button class="winner-btn close-winner d-none" id="close-winner">
-          Close
-        </button>
-      </div>
-    </div>
-
-    <!-- Scripts -->
+    <div id="footer-placeholder"></div>
+    <script src="assets/js/footer.js"></script>
     <script src="assets/js/jquery-3.5.0.min.js"></script>
-    <script src="assets/js/slick.min.js"></script>
     <script src="assets/js/bootstrap.min.js"></script>
-    <script src="assets/js/jquery.magnific-popup.min.js"></script>
-    <script src="assets/js/imagesloaded.pkgd.min.js"></script>
-    <script src="assets/js/isotope.pkgd.min.js"></script>
-    <script src="assets/js/jquery.counterup.min.js"></script>
-    <script src="assets/js/parallax.min.js"></script>
-    <script src="assets/js/vscustom-carousel.min.js"></script>
-    <script src="assets/js/jquery-ui.min.js"></script>
-    <script src="assets/js/wow.min.js"></script>
-    <script src="assets/js/ajax-mail.js"></script>
-    <script src="./assets/js/load-popup.js"></script>
-    <script src="./assets/js/spinner.js"></script>
+    <script src="assets/js/slick.min.js"></script>
     <script src="assets/js/main.min.js"></script>
   </body>
 </html>
@@ -763,6 +680,20 @@ ${recentPostHtml}
 const generateAndUpload = async (blog, extras = {}) => {
   const b = normalizeBlog(blog);
   const html = generateHtml(b, extras);
+
+  // Save copy locally to demo website if folder exists
+  try {
+    const fs = require('fs');
+    const path = require('path');
+    const demoDir = path.resolve(__dirname, '../../lilsculpr-demo-website');
+    if (fs.existsSync(demoDir)) {
+      const localFile = path.join(demoDir, b.pageUrl);
+      fs.writeFileSync(localFile, html, 'utf8');
+      console.log(`💾 Saved blog page locally: ${localFile}`);
+    }
+  } catch (err) {
+    console.warn('⚠️ Local file save skipped:', err.message);
+  }
 
   const files = [{ remotePath: b.pageUrl, content: html }];
   const result = await uploadToFTP(files);
@@ -780,8 +711,6 @@ const deleteBlogFiles = async (blog) => {
 
   const ftp = require('basic-ftp');
   const b = normalizeBlog(blog);
-  const baseDir = String(targetDir || '/').replace(/^\/+|\/+$/g, '');
-  const remotePath = baseDir ? require('path').posix.join(baseDir, b.pageUrl) : b.pageUrl;
 
   const client = new ftp.Client(30000);
   client.ftp.verbose = false;
@@ -789,7 +718,18 @@ const deleteBlogFiles = async (blog) => {
   try {
     console.log(`📡 Connecting to FTP ${host}:${port}...`);
     await client.access({ host, port, user, password, secure: false });
-    await client.cd('/');
+
+    const pwd = await client.pwd();
+    const cleanPwd = pwd.replace(/\/+$/, '');
+    const cleanTarget = String(targetDir || '/').replace(/\/+$/, '');
+
+    let baseDir = '';
+    if (cleanTarget && cleanTarget !== '/' && cleanTarget !== cleanPwd) {
+      baseDir = cleanTarget.replace(/^\/+|\/+$/g, '');
+    }
+
+    const remotePath = baseDir ? require('path').posix.join(baseDir, b.pageUrl) : b.pageUrl;
+
     try {
       await client.remove(remotePath);
       console.log(`🗑️ Removed: ${remotePath}`);

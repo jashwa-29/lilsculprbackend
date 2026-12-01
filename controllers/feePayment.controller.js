@@ -153,11 +153,12 @@ exports.createFeePaymentOrder = async (req, res) => {
       currency: 'INR',
       receipt: `fee_${student.enrollmentId}_${month}_${year}`,
       notes: {
+        flowType: 'fee',               // ⬅️ REQUIRED for webhook routing
         studentId: studentId.toString(),
         enrollmentId: student.enrollmentId,
         childName: student.childName,
         month: month,
-        year: year
+        year: String(year)
       }
     };
 
@@ -185,8 +186,13 @@ exports.createFeePaymentOrder = async (req, res) => {
 };
 
 /**
- * Verify fee payment and update fee record
+ * Verify fee payment (signature check only)
  * POST /api/fee-payment/verify
+ *
+ * ⚠️ This endpoint does NOT write to the FeeRecord collection.
+ * The Razorpay webhook (payment.captured) is the single source of truth and
+ * performs the DB writes. This endpoint only proves the signature is valid so
+ * the client gets instant feedback while it waits for the webhook.
  */
 exports.verifyFeePayment = async (req, res) => {
   try {
@@ -229,71 +235,20 @@ exports.verifyFeePayment = async (req, res) => {
       });
     }
 
-    const existingFee = await FeeRecord.findOne({
-      studentId,
-      month,
-      year: Number(year),
-      status: 'Paid'
-    });
-
-    if (existingFee) {
-      return res.json({
-        success: true,
-        message: `Fee for ${month} ${year} was already paid`,
-        feeRecord: existingFee
-      });
-    }
-
-    const feeData = {
-      studentId: student._id,
-      enrollmentId: student.enrollmentId,
-      childName: student.childName,
-      parentName: student.parentName,
-      email: student.email,
-      contact1: student.contact1,
-      month,
-      year: Number(year),
-      amount: Number(amount) || (student.classType === 'offline' ? 2500 : 2200),
-      status: 'Paid',
-      paymentMethod: paymentMethod || 'Razorpay',
-      paidAt: new Date(),
-      razorpayOrderId: razorpay_order_id || null,
-      razorpayPaymentId: razorpay_payment_id || null,
-      notes: `Paid via Razorpay - ${razorpay_payment_id}`
-    };
-
-    const feeRecord = await FeeRecord.findOneAndUpdate(
-      { studentId: student._id, month, year: Number(year) },
-      { $set: feeData },
-      { upsert: true, new: true }
-    );
-
-    // Sync the student's overall payment status
-    await syncStudentPaymentStatus(studentId);
-
-    // Send confirmation email (non-blocking)
-    if (student.email) {
-      emailService.sendFeePaymentConfirmation(student, feeRecord).catch(err => {
-        console.warn('⚠️ Failed to send fee confirmation email:', err.message);
-      });
-    }
-
-    // Update student fee coverage if first month
-    const now = new Date();
-    const currentMonth = now.toLocaleString('en-IN', { month: 'long' });
-    const currentYear = now.getFullYear();
-    if (month === currentMonth && year === currentYear && student.feeCoverage === 'pending_first_month') {
-      student.feeCoverage = 'first_month';
-      await student.save();
-    }
+    // ⚠️ Do NOT write to FeeRecord here — the webhook (payment.captured)
+    // will handle DB writes. This endpoint is purely a signature check
+    // for immediate client feedback.
 
     res.json({
       success: true,
-      message: 'Payment verified and fee record updated',
-      feeRecord,
-      student: {
-        childName: student.childName,
-        enrollmentId: student.enrollmentId
+      message: 'Payment received. Confirming with bank...',
+      data: {
+        studentId,
+        month,
+        year,
+        amount: Number(amount) || null,
+        paymentId: razorpay_payment_id,
+        status: 'confirming',
       }
     });
 
@@ -355,20 +310,29 @@ exports.getPaymentSummary = async (req, res) => {
     const currentMonth = now.toLocaleString('en-IN', { month: 'long' });
     const currentYear = now.getFullYear();
 
+    // Paused students are excluded from fee tracking
+    const pausedStudents = await Student.find({
+      $or: [{ status: 'paused' }, { enrollmentStatus: 'paused' }]
+    }).select('_id').lean();
+    const pausedIds = pausedStudents.map((s) => s._id);
+    const notPaused = pausedIds.length ? { studentId: { $nin: pausedIds } } : {};
+
     const currentMonthPaid = await FeeRecord.countDocuments({
       month: currentMonth,
       year: currentYear,
-      status: 'Paid'
+      status: 'Paid',
+      ...notPaused
     });
     const currentMonthPending = await FeeRecord.countDocuments({
       month: currentMonth,
       year: currentYear,
-      status: 'Pending'
+      status: 'Pending',
+      ...notPaused
     });
     const currentMonthTotal = currentMonthPaid + currentMonthPending;
 
     const totalPaid = await FeeRecord.countDocuments({ status: 'Paid' });
-    const totalPending = await FeeRecord.countDocuments({ status: 'Pending' });
+    const totalPending = await FeeRecord.countDocuments({ status: 'Pending', ...notPaused });
     
     const totalRevenue = await FeeRecord.aggregate([
       { $match: { status: 'Paid' } },
@@ -438,26 +402,35 @@ exports.getDetailedRevenue = async (req, res) => {
     }
 
     // ─── SELECTED MONTH SUMMARY ────────────────────────────
+    // Paused students are excluded from fee tracking
+    const pausedStudents = await Student.find({
+      $or: [{ status: 'paused' }, { enrollmentStatus: 'paused' }]
+    }).select('_id').lean();
+    const pausedIds = pausedStudents.map((s) => s._id);
+    const notPaused = pausedIds.length ? { studentId: { $nin: pausedIds } } : {};
+
     const selectedMonthPaid = await FeeRecord.countDocuments({
       month: selectedMonth,
       year: selectedYear,
-      status: 'Paid'
+      status: 'Paid',
+      ...notPaused
     });
     const selectedMonthPending = await FeeRecord.countDocuments({
       month: selectedMonth,
       year: selectedYear,
-      status: 'Pending'
+      status: 'Pending',
+      ...notPaused
     });
     const selectedMonthTotal = selectedMonthPaid + selectedMonthPending;
 
     const selectedMonthRevenue = await FeeRecord.aggregate([
-      { $match: { month: selectedMonth, year: selectedYear, status: 'Paid' } },
+      { $match: { month: selectedMonth, year: selectedYear, status: 'Paid', ...notPaused } },
       { $group: { _id: null, total: { $sum: '$amount' } } }
     ]);
 
     // Amount still pending for the selected month
     const selectedMonthPendingAmount = await FeeRecord.aggregate([
-      { $match: { month: selectedMonth, year: selectedYear, status: 'Pending' } },
+      { $match: { month: selectedMonth, year: selectedYear, status: 'Pending', ...notPaused } },
       { $group: { _id: null, total: { $sum: '$amount' } } }
     ]);
 
@@ -535,7 +508,7 @@ exports.getDetailedRevenue = async (req, res) => {
         allTime: {
           totalRevenue: totalRevenue[0]?.total || 0,
           totalPaidRecords: paidAgg[0]?.count || 0,
-          totalPendingRecords: await FeeRecord.countDocuments({ status: 'Pending' }),
+          totalPendingRecords: await FeeRecord.countDocuments({ status: 'Pending', ...notPaused }),
           avgFeePerRecord: avgFee
         },
         students: {

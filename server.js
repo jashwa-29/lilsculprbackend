@@ -29,6 +29,11 @@ const categoryRoutes = require('./routes/category.routes');
 const workshopRoutes = require('./routes/workshop.routes');
 const blogRoutes = require('./routes/blog.routes');
 const flexiBatchRoutes = require('./routes/flexiBatch.routes');
+const productRoutes = require('./routes/product.routes');
+const deliveryRoutes = require('./routes/delivery.routes');
+const shopAuthRoutes = require('./routes/shopAuth.routes');
+const shopRoutes = require('./routes/shop.routes');
+const webhookRoutes = require('./routes/webhook.routes');
 
 const app = express();
              
@@ -73,8 +78,26 @@ const corsOptions = {
   optionsSuccessStatus: 200
 };
  
-// Enable CORS for all routes including preflight
-app.use(cors(corsOptions));
+// Enable CORS for all routes including preflight.
+// When previewing the site from a local file:// page the browser sends
+// Origin: "null"; allow that only for requests hitting the local backend.
+app.use(function (req, res, next) {
+  const options = Object.assign({}, corsOptions);
+  if (
+    req.headers.origin === 'null' &&
+    /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.get('host') || '')
+  ) {
+    options.origin = 'null';
+  }
+  cors(options)(req, res, next);
+});
+
+// --- Webhook Route (RAZORPAY) ---
+// ⚠️ MUST be registered BEFORE the JSON body parsers.
+// The webhook verifies Razorpay's HMAC signature against the RAW request body,
+// so the body must not be parsed/consumed by express.json() beforehand.
+app.use('/api/webhooks', webhookRoutes);
+console.log('✅ Webhook route registered before body parser → /api/webhooks/razorpay');
 
 // --- Body Parser Middleware ---
 app.use(express.json({ limit: '10mb' }));
@@ -229,6 +252,10 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/workshops", workshopRoutes);
 app.use("/api/blogs", blogRoutes);
 app.use("/api/flexi-batches", flexiBatchRoutes);
+app.use("/api/products", productRoutes);
+app.use("/api/delivery", deliveryRoutes);
+app.use("/api/shop/auth", shopAuthRoutes);
+app.use("/api/shop", shopRoutes);
 app.use("/api", migrationRoutes);
 
 // --- Static File Handling ---

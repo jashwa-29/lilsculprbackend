@@ -15,6 +15,10 @@ router.post('/manual', upload.single('photo'), enrollmentController.manualEnroll
 // Admin: Get all students
 router.get('/students', enrollmentController.getStudents);
 
+// Public: light-weight payment status endpoint (used by the website to poll
+// until the Razorpay webhook confirms the enrollment payment)
+router.get('/payment-status/:id', enrollmentController.getPaymentStatus);
+
 // Admin: Update student status
 router.put('/students/:id', enrollmentController.updateStudent);
 

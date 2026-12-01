@@ -1,13 +1,21 @@
 const mongoose = require('mongoose');
 
 // ─── Content block schema (structured, design-customizable article body) ───
-// type: paragraph | heading | list | quote | image | divider
+// type: paragraph | heading | list | quote | image | divider | key-takeaways | benefit-grid
 const BlockSchema = new mongoose.Schema({
   type: {
     type: String,
-    enum: ['paragraph', 'heading', 'list', 'quote', 'image', 'divider'],
+    enum: ['paragraph', 'heading', 'list', 'quote', 'image', 'divider', 'key-takeaways', 'benefit-grid'],
     required: true
   },
+  // key-takeaways items
+  takeawayItems: [String],
+  // benefit-grid cards
+  benefitCards: [{
+    icon: String,
+    title: String,
+    text: String
+  }],
   // paragraph / heading / quote / list-items text
   text: String,
   // heading level: h2 | h3 | h4

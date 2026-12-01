@@ -816,8 +816,8 @@ exports.createOrder = async (req, res) => {
 
         // Calculate amount based on carnival
         const workshopConfig = getWorkshopConfig(registration.carnivalName);
-        let amount = workshopConfig.fee;
-        
+        const amount = workshopConfig.fee;
+
         console.log(`💰 Creating order for ${registrationId}: ₹${amount} (${registration.carnivalName})`);
 
         const options = {
@@ -825,6 +825,7 @@ exports.createOrder = async (req, res) => {
             currency: "INR",
             receipt: registrationId,
             notes: {
+                flowType: 'workshop',            // ⬅️ REQUIRED for webhook routing
                 registrationId: registrationId,
                 childName: registration.childName,
                 carnivalName: registration.carnivalName
@@ -832,7 +833,7 @@ exports.createOrder = async (req, res) => {
         };
 
         const order = await razorpay.orders.create(options);
-        
+
         console.log(`✅ Order created: ${order.id}`);
 
         // Update registration with order ID
@@ -862,17 +863,16 @@ exports.createOrder = async (req, res) => {
     }
 };
 
-// 5. VERIFY AND STORE PAYMENT - FIXED VERSION
+// 5. VERIFY PAYMENT — only confirms the signature; the webhook finalises the DB write
 exports.verifyPayment = async (req, res) => {
     try {
         console.log('\n💰 ============ PAYMENT VERIFICATION REQUEST ============');
 
-        const { 
-            razorpay_payment_id, 
-            razorpay_order_id, 
+        const {
+            razorpay_payment_id,
+            razorpay_order_id,
             razorpay_signature,
-            registrationId,
-            paymentDetails = {}
+            registrationId
         } = req.body;
 
         if (!razorpay_payment_id || !registrationId) {
@@ -883,8 +883,6 @@ exports.verifyPayment = async (req, res) => {
             });
         }
 
-        console.log(`🔍 Looking up registration: ${registrationId}`);
-        
         const registration = await SpecialCourse.findOne({ registrationId });
         if (!registration) {
             console.log(`❌ Registration not found: ${registrationId}`);
@@ -894,332 +892,68 @@ exports.verifyPayment = async (req, res) => {
             });
         }
 
-        console.log(`✅ Found registration: ${registrationId}`);
-        console.log(`🎪 Carnival: ${registration.carnivalName}`);
-        console.log(`👤 Child: ${registration.childName}`);
-        console.log(`⏳ Current status: ${registration.status}`);
-        console.log(`💳 Current payment status: ${registration.payment_status}`);
-        console.log(`📅 Created at: ${registration.createdAt.toLocaleTimeString()}`);
-
-        // Check if already paid
+        // Already finalised by the webhook
         if (registration.payment_status === 'paid') {
             console.log(`ℹ️ Payment already processed for: ${registrationId}`);
             return res.status(200).json({
                 success: true,
                 message: 'Payment already processed',
-                data: { 
+                data: {
                     registrationId,
-                    emailSent: true
+                    status: 'registered',
+                    payment_status: 'paid'
                 }
             });
         }
 
-        // FIX: Check registration status - only allow if status is 'pending_payment'
-        if (registration.status !== 'pending_payment') {
-            console.log(`❌ Registration ${registrationId} has status: ${registration.status}, cannot accept payment`);
-            
-            if (registration.status === 'expired') {
-                console.log(`❌ Registration ${registrationId} is expired and cannot accept payment`);
-                return res.status(400).json({
-                    success: false,
-                    message: 'This registration has expired. Please register again.',
-                    data: {
-                        registrationId: registrationId,
-                        status: registration.status
-                    }
-                });
-            }
-            
-            return res.status(400).json({
-                success: false,
-                message: `Cannot process payment for registration with status: ${registration.status}`,
-                data: {
-                    registrationId: registrationId,
-                    status: registration.status
-                }
-            });
-        }
-
-        const now = new Date();
-        console.log(`🕒 Current time: ${now.toLocaleTimeString()}`);
-        console.log(`📅 Registration created: ${registration.createdAt.toLocaleTimeString()}`);
-        
-        const registrationAgeMs = now - registration.createdAt;
-        const registrationAgeMinutes = Math.floor(registrationAgeMs / (1000 * 60));
-        const registrationAgeSeconds = Math.floor((registrationAgeMs % (1000 * 60)) / 1000);
-        
-        console.log(`⏳ Registration age: ${registrationAgeMinutes}m ${registrationAgeSeconds}s`);
-        
-        // Calculate delete threshold (10 minutes ago)
-        const deleteThreshold = new Date(now.getTime() - (DELETE_PENDING_AFTER_MINUTES * 60 * 1000));
-        console.log(`🗑️ Delete threshold (${DELETE_PENDING_AFTER_MINUTES} min ago): ${deleteThreshold.toLocaleTimeString()}`);
-        
-        // FIX: Check if registration should be deleted based on threshold
-        // IMPORTANT: If registration is OLDER than 10 minutes, DELETE it and block payment
-        if (registration.createdAt < deleteThreshold) {
-            console.log(`🚨 ALERT: Registration ${registrationId} created at ${registration.createdAt.toLocaleTimeString()} is OLDER than threshold ${deleteThreshold.toLocaleTimeString()}`);
-            console.log(`🗑️ Registration should be deleted - Age: ${registrationAgeMinutes}m ${registrationAgeSeconds}s`);
-            
-            // Delete the registration
-            await SpecialCourse.deleteOne({ registrationId: registrationId });
-            
-            // Also delete payment records
-            try {
-                await SpecialCoursePayment.deleteMany({ registrationId: registrationId });
-            } catch (err) {
-                console.warn('⚠️ Could not delete payment records:', err.message);
-            }
-            
-            return res.status(400).json({
-                success: false,
-                message: `Registration expired and was deleted. Please register again. (Registrations are deleted after ${DELETE_PENDING_AFTER_MINUTES} minute(s) if not paid)`,
-                data: {
-                    registrationId: registrationId,
-                    ageMinutes: registrationAgeMinutes,
-                    ageSeconds: registrationAgeSeconds,
-                    deleteThreshold: DELETE_PENDING_AFTER_MINUTES,
-                    createdAt: registration.createdAt.toISOString(),
-                    thresholdTime: deleteThreshold.toISOString(),
-                    currentTime: now.toISOString()
-                }
-            });
-        } else {
-            console.log(`✅ Registration is still valid (within ${DELETE_PENDING_AFTER_MINUTES} minute limit)`);
-            const timeLeftMs = deleteThreshold.getTime() - now.getTime() + (DELETE_PENDING_AFTER_MINUTES * 60 * 1000);
-            const timeLeftMinutes = Math.max(0, Math.floor(timeLeftMs / (1000 * 60)));
-            const timeLeftSeconds = Math.max(0, Math.floor((timeLeftMs % (1000 * 60)) / 1000));
-            console.log(`⏰ Time left to complete payment: ${timeLeftMinutes}m ${timeLeftSeconds}s`);
-        }
-
-        // Check if slot is still available
-        const slotInfo = await checkSlotAvailability(
-            registration.carnivalName,
-            registration.selectedBatch, 
-            registration.selectedDate
-        );
-        
-        if (slotInfo.isFull) {
-            console.log(`❌ Slot no longer available for: ${registrationId} on ${slotInfo.dateString}`);
-            
-            return res.status(400).json({
-                success: false,
-                message: 'Sorry, this slot on the selected date is no longer available.',
-                data: {
-                    registrationId: registrationId,
-                    carnivalName: registration.carnivalName,
-                    date: slotInfo.dateString,
-                    batch: registration.selectedBatch,
-                    availableSlots: slotInfo.availableSlots
-                }
-            });
-        }
-
-        console.log(`✅ Slot available! Proceeding with payment...`);
-        
         // --- SIGNATURE VERIFICATION ---
-        if (razorpay_signature !== 'direct_payment') {
-            console.log('� Verifying Razorpay signature...');
-            const body = razorpay_order_id + "|" + razorpay_payment_id;
-            const expectedSignature = crypto
-                .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-                .update(body.toString())
-                .digest("hex");
-
-            if (expectedSignature !== razorpay_signature) {
-                console.log('❌ Invalid signature detected!');
-                return res.status(400).json({
-                    success: false,
-                    message: 'Invalid payment signature'
-                });
-            }
-            console.log('✅ Signature verified successfully');
-        } else {
-            console.warn('⚠️ Skipping signature verification for direct payment (legacy)');
+        if (!razorpay_order_id || !razorpay_signature) {
+            return res.status(400).json({
+                success: false,
+                message: 'Order ID and payment signature are required'
+            });
         }
 
-        // Calculate amount dynamically
-        const workshopConfig = getWorkshopConfig(registration.carnivalName);
-        let amount = workshopConfig.fee;
-        console.log(`💰 Final amount verified: ₹${amount} (${registration.carnivalName})`);
+        const body = razorpay_order_id + '|' + razorpay_payment_id;
+        const expectedSignature = crypto
+            .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+            .update(body.toString())
+            .digest("hex");
 
-        // --- FETCH ACTUAL PAYMENT DETAILS FROM RAZORPAY ---
-        let actualPaymentMethod = 'card';
-        let paymentInfo = { bank: '', wallet: '', vpa: '' };
-
-        if (razorpay_payment_id !== 'direct_payment') {
-            try {
-                console.log(`📡 Fetching payment details from Razorpay for: ${razorpay_payment_id}`);
-                const razorpayPayment = await razorpay.payments.fetch(razorpay_payment_id);
-                if (razorpayPayment) {
-                    actualPaymentMethod = razorpayPayment.method || 'card';
-                    paymentInfo = {
-                        bank: razorpayPayment.bank || '',
-                        wallet: razorpayPayment.wallet || '',
-                        vpa: razorpayPayment.vpa || ''
-                    };
-                    console.log(`✅ Payment method identified: ${actualPaymentMethod}`);
-                }
-            } catch (fetchError) {
-                console.warn('⚠️ Could not fetch payment method from Razorpay:', fetchError.message);
-                // Fallback to what was sent or 'card'
-                actualPaymentMethod = paymentDetails.method || 'card';
-            }
+        if (expectedSignature !== razorpay_signature) {
+            console.log('❌ Invalid signature detected!');
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid payment signature'
+            });
         }
-        
-        // --- ATOMIC UPDATE (Race Condition Fix) ---
-        // Use findOneAndUpdate with status condition to ensure only ONE concurrent
-        // payment verification request can successfully mark this as 'registered'.
-        // If two requests arrive simultaneously, only one will match { status: 'pending_payment' }.
-        const updatedRegistration = await SpecialCourse.findOneAndUpdate(
-            {
-                registrationId: registrationId,
-                status: 'pending_payment' // Guard: only update if still pending
-            },
+        console.log('✅ Signature verified successfully');
+
+        // Save the signature but do NOT mark the registration as paid.
+        // The Razorpay webhook (payment.captured) is the single source of truth.
+        await SpecialCourse.findOneAndUpdate(
+            { registrationId, status: 'pending_payment' },
             {
                 $set: {
-                    status: 'registered',
-                    payment_status: 'paid',
-                    payment_confirmed_at: now,
-                    payment: {
-                        razorpay_payment_id: razorpay_payment_id,
-                        razorpay_order_id: razorpay_order_id || registration.payment?.razorpay_order_id || 'direct_payment',
-                        razorpay_signature: razorpay_signature || 'direct_payment',
-                        amount: amount,
-                        currency: "INR",
-                        status: 'paid',
-                        payment_date: now,
-                        method: actualPaymentMethod,
-                        bank: paymentInfo.bank || paymentDetails.bank || '',
-                        wallet: paymentInfo.wallet || paymentDetails.wallet || '',
-                        vpa: paymentInfo.vpa || paymentDetails.vpa || ''
-                    }
-                }
-            },
-            { new: true }
+                    status: 'payment_confirming',
+                    'payment.razorpay_payment_id': razorpay_payment_id,
+                    'payment.razorpay_order_id': razorpay_order_id || registration.payment?.razorpay_order_id,
+                    'payment.razorpay_signature': razorpay_signature || '',
+                    'payment.status': 'authorized',
+                },
+            }
         );
 
-        // If updatedRegistration is null, the status guard failed — another request already processed it
-        if (!updatedRegistration) {
-            console.log(`⚠️ Payment for ${registrationId} was already processed by another request (race condition prevented).`);
-            return res.status(200).json({
-                success: true,
-                message: 'Payment already processed',
-                data: { registrationId, emailSent: true }
-            });
-        }
-
-        console.log(`✅ Payment stored successfully for: ${registrationId}`);
-        console.log(`📊 Status updated to: ${updatedRegistration.status}`);
-
-
-        // Create payment log
-        try {
-            await SpecialCoursePayment.create({
-                registrationId: registrationId,
-                razorpay_payment_id: razorpay_payment_id,
-                razorpay_order_id: razorpay_order_id || 'direct_payment',
-                razorpay_signature: razorpay_signature || 'direct_payment',
-                amount: amount, // Use the dynamic amount
-                currency: "INR",
-                status: 'captured',
-                method: actualPaymentMethod,
-                bank: paymentInfo.bank || paymentDetails.bank || '',
-                wallet: paymentInfo.wallet || paymentDetails.wallet || '',
-                vpa: paymentInfo.vpa || paymentDetails.vpa || '',
-                carnivalName: registration.carnivalName,
-                source: 'frontend_verification',
-                registration_date: registration.selectedDate,
-                registration_batch: registration.selectedBatch,
-                child_name: registration.childName,
-                parent_email: registration.email
-            });
-            console.log(`📝 Payment log created successfully`);
-        } catch (paymentLogError) {
-            console.warn('⚠️ Could not create payment log:', paymentLogError.message);
-        }
-
-        // Send confirmation email
-        let emailResult = { success: false };
-        try {
-            console.log(`📧 Sending confirmation email to: ${registration.email}`);
-            emailResult = await emailService.sendRegistrationConfirmation(
-                registration.email, 
-                {
-                    carnivalName: registration.carnivalName,
-                    parentName: registration.parentName,
-                    childName: registration.childName,
-                    batch: registration.selectedBatch,
-                    batchTime: registration.batchTime,
-                    date: registration.selectedDate ? registration.selectedDate.toLocaleDateString('en-IN', {
-                        weekday: 'long',
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric'
-                    }) : '',
-                    shortDate: registration.selectedDate ? registration.selectedDate.toLocaleDateString('en-IN', {
-                        day: '2-digit',
-                        month: 'short',
-                        year: 'numeric'
-                    }) : '',
-                    registrationId: registration.registrationId,
-                    paymentId: razorpay_payment_id,
-                    amount: registration.payment?.amount || amount,
-                    paymentDate: now.toLocaleDateString('en-IN'),
-                    paymentTime: now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
-                }
-            );
-            
-            if (emailResult.success) {
-                console.log(`✅ Confirmation email sent successfully`);
-            } else {
-                console.warn(`⚠️ Email sending failed:`, emailResult.error);
-            }
-        } catch (emailError) {
-            console.error('❌ Email sending error:', emailError);
-        }
-
-        // Send admin notification
-        try {
-            console.log(`📧 Sending admin notification...`);
-            await emailService.sendAdminNotification(registration);
-            console.log(`✅ Admin notification sent`);
-        } catch (adminEmailError) {
-            console.warn('⚠️ Admin email failed:', adminEmailError.message);
-        }
-
-        console.log(`🎉 PAYMENT COMPLETED SUCCESSFULLY FOR: ${registrationId}`);
-        console.log(`🎪 Carnival: ${registration.carnivalName}`);
-        console.log(`� Amount: ${registration.payment?.amount || amount}`);
+        console.log(`🕒 Payment received for ${registrationId} — waiting for webhook confirmation`);
 
         res.json({
             success: true,
-            message: 'Payment verified and registration confirmed',
+            message: 'Payment received. Confirming with bank...',
             data: {
-                registrationId: registration.registrationId,
-                carnivalName: registration.carnivalName,
-                paymentId: razorpay_payment_id,
-                date: registration.selectedDate ? registration.selectedDate.toISOString().split('T')[0] : null,
-                formattedDate: registration.selectedDate ? registration.selectedDate.toLocaleDateString('en-IN', {
-                    weekday: 'long',
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
-                }) : null,
-                shortDate: registration.selectedDate ? registration.selectedDate.toLocaleDateString('en-IN', {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric'
-                }) : null,
-                batch: registration.selectedBatch,
-                batchTime: registration.batchTime,
-                childName: registration.childName,
-                emailSent: emailResult.success,
-                timestamp: now.toISOString(),
-                slotInfo: {
-                    currentAvailable: slotInfo.availableSlots - 1,
-                    capacity: workshopConfig.capacity,
-                    registeredCount: slotInfo.registeredCount + 1
-                }
+                registrationId,
+                status: 'payment_confirming',
+                payment_status: 'pending',
+                paymentId: razorpay_payment_id
             }
         });
 
