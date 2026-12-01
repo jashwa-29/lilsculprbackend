@@ -74,6 +74,17 @@ const orderSchema = new mongoose.Schema({
   razorpayPaymentId: { type: String },
   razorpaySignature: { type: String },
   notes: { type: String },
+  trackingNumber: { type: String, trim: true, default: '' },
+  trackingUrl: { type: String, trim: true, default: '' },
+  courierName: { type: String, trim: true, default: '' },
+  lastNotifiedAt: { type: Date },
+  statusHistory: [{
+    status: { type: String },
+    note: { type: String },
+    notifiedCustomer: { type: Boolean, default: false },
+    updatedBy: { type: String },
+    updatedAt: { type: Date, default: Date.now },
+  }],
   paidAt: { type: Date },
   deliveredAt: { type: Date },
 }, { timestamps: true });

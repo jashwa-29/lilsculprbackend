@@ -4,6 +4,7 @@ const cartController = require('../controllers/cart.controller');
 const orderController = require('../controllers/order.controller');
 const deliveryController = require('../controllers/delivery.controller');
 const { protectCustomer } = require('../middleware/customerAuth.middleware');
+const { protect } = require('../middleware/auth.middleware');
 
 // Delivery estimates (public config + authenticated cart quote)
 router.get('/delivery/config', deliveryController.getPublicConfig);
@@ -24,5 +25,10 @@ router.get('/orders/:orderId/status', protectCustomer, orderController.getOrderS
 router.post('/orders/:orderId/pay', protectCustomer, orderController.createPaymentOrder);
 router.post('/orders/:orderId/verify', protectCustomer, orderController.verifyPayment);
 router.put('/orders/:orderId/cancel', protectCustomer, orderController.cancelOrder);
+
+// Admin Orders
+router.get('/admin/orders', protect, orderController.adminListOrders);
+router.get('/admin/orders/:orderId', protect, orderController.adminGetOrder);
+router.put('/admin/orders/:orderId/status', protect, orderController.adminUpdateOrderStatus);
 
 module.exports = router;
