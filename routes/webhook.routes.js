@@ -43,6 +43,7 @@ router.post(
   async (req, res) => {
     try {
       const signature = req.headers['x-razorpay-signature'];
+      const eventId = req.headers['x-razorpay-event-id'] || null;
       if (!signature) {
         return res.status(400).send('No signature provided');
       }
@@ -64,7 +65,11 @@ router.post(
         .digest('hex');
 
       if (!safeCompare(expectedSignature, signature)) {
-        console.error('❌ Invalid webhook signature');
+        console.error('❌ Invalid webhook signature', {
+          eventId,
+          signatureLength: String(signature).length,
+          bodyBytes: rawBody.length,
+        });
         return res.status(400).send('Invalid signature');
       }
 
@@ -94,7 +99,8 @@ router.post(
       }
 
       console.log(
-        `📩 Webhook: ${eventType} | payment=${payment.id || refund?.payment_id} | ` +
+        `📩 Webhook: ${eventType} | eventId=${eventId || '-'} | ` +
+        `payment=${payment.id || refund?.payment_id} | ` +
         `refund=${refund?.id || '-'} | order=${payment.order_id} | receipt=${payment.receipt}`
       );
 

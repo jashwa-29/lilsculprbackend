@@ -160,8 +160,16 @@ exports.createPaymentOrder = async (req, res) => {
       return res.status(400).json({ success: false, error: 'This order has already been paid.' });
     }
 
+    const amountPaise = Math.round(Number(order.totalAmount || 0) * 100);
+    if (!Number.isFinite(amountPaise) || amountPaise < 100) {
+      return res.status(400).json({
+        success: false,
+        error: 'Order amount must be at least ₹1 before payment.',
+      });
+    }
+
     const rzpOrder = await razorpay.orders.create({
-      amount: Math.round(order.totalAmount * 100),
+      amount: amountPaise,
       currency: 'INR',
       receipt: `product_${order.orderId}`.slice(0, 40),
       notes: {
@@ -264,6 +272,10 @@ exports.getOrderStatus = async (req, res) => {
     if (!order) {
       return res.status(404).json({ success: false, error: 'Order not found.' });
     }
+
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
 
     res.json({
       success: true,
