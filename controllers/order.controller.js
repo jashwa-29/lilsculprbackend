@@ -235,7 +235,6 @@ exports.verifyPayment = async (req, res) => {
         $set: {
           paymentStatus: 'payment_confirming',
           razorpayPaymentId: razorpay_payment_id,
-          razorpaySignature: razorpay_signature,
         },
       },
       { new: true }

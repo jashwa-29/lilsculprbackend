@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { protect } = require('../middleware/auth.middleware');
 const specialCourseController = require('../controllers/SpecialCourse.controller');
 
 // ==================== PUBLIC ROUTES ====================
@@ -8,7 +9,7 @@ const specialCourseController = require('../controllers/SpecialCourse.controller
 router.get('/health', specialCourseController.healthCheck);
 
 // Test cleanup
-router.post('/test-cleanup', specialCourseController.testCleanup);
+router.post('/test-cleanup', protect, specialCourseController.testCleanup);
 
 // Check slot availability
 router.get('/check-slots', specialCourseController.checkSlots);
@@ -34,22 +35,22 @@ router.post('/check-registration-status', specialCourseController.checkRegistrat
 // ==================== ADMIN/UTILITY ROUTES ====================
 
 // Get system statistics
-router.get('/admin/statistics', specialCourseController.getStatistics);
+router.get('/admin/statistics', protect, specialCourseController.getStatistics);
 
 // Get carnival-specific statistics
-router.get('/admin/statistics/:carnivalName', specialCourseController.getCarnivalStatistics);
+router.get('/admin/statistics/:carnivalName', protect, specialCourseController.getCarnivalStatistics);
 
 // Run manual cleanup
-router.post('/admin/cleanup', specialCourseController.runCleanup);
+router.post('/admin/cleanup', protect, specialCourseController.runCleanup);
 
 // Manually expire a registration
-router.post('/admin/expire-registration', specialCourseController.expireRegistration);
+router.post('/admin/expire-registration', protect, specialCourseController.expireRegistration);
 
 // GET all registrations (for admin panel) - MUST BE BEFORE DYNAMIC ROUTE
-router.get('/admin/registrations', specialCourseController.getAllRegistrations);
+router.get('/admin/registrations', protect, specialCourseController.getAllRegistrations);
 
 // GET detailed registration - MUST BE BEFORE DYNAMIC ROUTE
-router.get('/admin/registrations/:registrationId', specialCourseController.getRegistrationById);
+router.get('/admin/registrations/:registrationId', protect, specialCourseController.getRegistrationById);
 
 // ==================== DYNAMIC ROUTES (MUST BE LAST) ====================
 

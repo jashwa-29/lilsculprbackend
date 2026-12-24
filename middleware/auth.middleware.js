@@ -24,6 +24,11 @@ const protect = async (req, res, next) => {
       return res.status(401).json({ success: false, error: 'Invalid token.' });
     }
 
+    // Customer and parent tokens are signed with the same secret but carry a type
+    if (decoded.type || !decoded.id) {
+      return res.status(401).json({ success: false, error: 'Invalid token.' });
+    }
+
     const admin = await Admin.findById(decoded.id).select('-password');
     if (!admin || !admin.isActive) {
       return res.status(401).json({ success: false, error: 'Admin account not found or deactivated.' });
@@ -38,6 +43,13 @@ const protect = async (req, res, next) => {
 };
 
 /**
+ * Middleware: for public routes that show more to admins. With a token it
+ * behaves like protect; without one the request continues with no req.admin.
+ */
+const optionalAdmin = (req, res, next) =>
+  req.headers.authorization ? protect(req, res, next) : next();
+
+/**
  * Middleware: Require superadmin role
  */
 const requireSuperAdmin = (req, res, next) => {
@@ -47,4 +59,4 @@ const requireSuperAdmin = (req, res, next) => {
   next();
 };
 
-module.exports = { protect, requireSuperAdmin };
+module.exports = { protect, optionalAdmin, requireSuperAdmin };

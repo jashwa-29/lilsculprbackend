@@ -36,6 +36,10 @@ const shopRoutes = require('./routes/shop.routes');
 const webhookRoutes = require('./routes/webhook.routes');
 
 const app = express();
+
+// The app runs behind one reverse proxy; needed for real client
+// IPs in the login rate limiter.
+app.set('trust proxy', 1);
              
 // Initialize cron jobs
 require('./services/cron.service');

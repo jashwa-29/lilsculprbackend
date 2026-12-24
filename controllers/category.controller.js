@@ -1,12 +1,19 @@
 const Category = require('../models/Category.model');
 
+const TYPES = ['gallery', 'shop'];
+const listFilter = (type) => (TYPES.includes(type) ? Category.typeFilter(type) : {});
+const exactName = (name) => ({
+  $regex: new RegExp(`^${name.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')
+});
+const DUPLICATE_ERROR = 'A category with this name already exists';
+
 /**
- * GET /api/categories
- * Get all active categories
+ * GET /api/categories?type=gallery|shop
+ * Get active categories, optionally from one list
  */
 exports.getAllCategories = async (req, res) => {
   try {
-    const categories = await Category.find({ isActive: true })
+    const categories = await Category.find({ isActive: true, ...listFilter(req.query.type) })
       .sort({ displayOrder: 1, name: 1 });
     
     res.json({
@@ -25,10 +32,11 @@ exports.getAllCategories = async (req, res) => {
 /**
  * GET /api/categories/admin/all
  * Get all categories including inactive ones (admin only)
+ * Supports ?type=gallery|shop
  */
 exports.getAllCategoriesAdmin = async (req, res) => {
   try {
-    const categories = await Category.find()
+    const categories = await Category.find(listFilter(req.query.type))
       .sort({ displayOrder: 1, name: 1 });
     
     res.json({
@@ -50,7 +58,7 @@ exports.getAllCategoriesAdmin = async (req, res) => {
  */
 exports.createCategory = async (req, res) => {
   try {
-    const { name, icon, displayOrder } = req.body;
+    const { name, icon, displayOrder, type, isActive } = req.body;
 
     if (!name || name.trim() === '') {
       return res.status(400).json({
@@ -59,21 +67,31 @@ exports.createCategory = async (req, res) => {
       });
     }
 
-    // Check for duplicate
+    if (!TYPES.includes(type)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Category type must be "gallery" or "shop". Please refresh the admin panel and try again.'
+      });
+    }
+
+    // Check for duplicate within the same list
     const existing = await Category.findOne({ 
-      name: { $regex: new RegExp(`^${name.trim()}$`, 'i') } 
+      name: exactName(name),
+      ...listFilter(type)
     });
     
     if (existing) {
       return res.status(400).json({
         success: false,
-        error: 'A category with this name already exists'
+        error: DUPLICATE_ERROR
       });
     }
 
     const category = new Category({
       name: name.trim(),
+      type,
       icon: icon || '📁',
+      isActive: isActive !== false,
       displayOrder: displayOrder || 0
     });
 
@@ -85,6 +103,9 @@ exports.createCategory = async (req, res) => {
       data: category
     });
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(400).json({ success: false, error: DUPLICATE_ERROR });
+    }
     console.error('Create Category Error:', error);
     res.status(500).json({
       success: false,
@@ -113,14 +134,15 @@ exports.updateCategory = async (req, res) => {
     // Check for duplicate name if name is being changed
     if (name && name.trim() !== category.name) {
       const existing = await Category.findOne({ 
-        name: { $regex: new RegExp(`^${name.trim()}$`, 'i') },
+        name: exactName(name),
+        ...listFilter(category.type),
         _id: { $ne: id }
       });
       
       if (existing) {
         return res.status(400).json({
           success: false,
-          error: 'A category with this name already exists'
+          error: DUPLICATE_ERROR
         });
       }
       category.name = name.trim();
@@ -138,6 +160,9 @@ exports.updateCategory = async (req, res) => {
       data: category
     });
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(400).json({ success: false, error: DUPLICATE_ERROR });
+    }
     console.error('Update Category Error:', error);
     res.status(500).json({
       success: false,

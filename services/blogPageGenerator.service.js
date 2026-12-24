@@ -677,28 +677,71 @@ ${pageStyles(design)}
 
 // ==================== MAIN ====================
 
-const generateAndUpload = async (blog, extras = {}) => {
-  const b = normalizeBlog(blog);
-  const html = generateHtml(b, extras);
-
-  // Save copy locally to demo website if folder exists
+// Save a copy to the local demo website folder when it exists (dev machines)
+const saveLocalCopy = (pageUrl, html) => {
   try {
     const fs = require('fs');
     const path = require('path');
     const demoDir = path.resolve(__dirname, '../../lilsculpr-demo-website');
     if (fs.existsSync(demoDir)) {
-      const localFile = path.join(demoDir, b.pageUrl);
+      const localFile = path.join(demoDir, pageUrl);
       fs.writeFileSync(localFile, html, 'utf8');
       console.log(`💾 Saved blog page locally: ${localFile}`);
     }
   } catch (err) {
     console.warn('⚠️ Local file save skipped:', err.message);
   }
+};
 
-  const files = [{ remotePath: b.pageUrl, content: html }];
-  const result = await uploadToFTP(files);
-  result.pageFileName = b.pageUrl;
+// Build one blog's page without uploading it → { remotePath, content }
+const buildPageFile = (blog, extras = {}) => {
+  const b = normalizeBlog(blog);
+  const html = generateHtml(b, extras);
+  saveLocalCopy(b.pageUrl, html);
+  return { remotePath: b.pageUrl, content: html };
+};
+
+const generateAndUpload = async (blog, extras = {}) => {
+  const file = buildPageFile(blog, extras);
+  const result = await uploadToFTP([file]);
+  result.pageFileName = file.remotePath;
   return result;
+};
+
+/**
+ * Rebuild many blog pages from the database and upload them in ONE FTP
+ * session. Used to restore pages that were removed from the server.
+ *   entries: [{ blog, extras }]
+ * Returns { success, uploaded[], built[{ id, pageUrl }], failed[{ id, title, message }], message? }
+ */
+const republishBlogs = async (entries) => {
+  const files = [];
+  const built = [];
+  const failed = [];
+
+  for (const { blog, extras } of entries) {
+    try {
+      const file = buildPageFile(blog, extras || {});
+      files.push(file);
+      built.push({ id: String(blog._id), title: blog.title, pageUrl: file.remotePath });
+    } catch (err) {
+      console.error(`❌ Could not build blog page "${blog.title}":`, err.message);
+      failed.push({ id: String(blog._id), title: blog.title, message: err.message });
+    }
+  }
+
+  if (files.length === 0) {
+    return { success: failed.length === 0, uploaded: [], built, failed };
+  }
+
+  const result = await uploadToFTP(files);
+  return {
+    success: !!result.success,
+    message: result.message,
+    uploaded: result.uploaded || [],
+    built,
+    failed
+  };
 };
 
 const deleteBlogFiles = async (blog) => {
@@ -750,5 +793,6 @@ module.exports = {
   normalizeBlog,
   generateHtml,
   generateAndUpload,
+  republishBlogs,
   deleteBlogFiles
 };

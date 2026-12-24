@@ -32,7 +32,7 @@ const formatProduct = (product) => ({
 
 // ─── CATEGORY COUNTS ──────────────────────────────────────────────────
 async function getCategoryCounts() {
-    const categories = await Category.find({ isActive: true });
+    const categories = await Category.find({ isActive: true, ...Category.typeFilter('shop') });
     const counts = {};
     for (const cat of categories) {
         counts[cat._id.toString()] = await Product.countDocuments({
@@ -46,7 +46,7 @@ async function getCategoryCounts() {
 /**
  * GET /api/products
  * Public: get all active products, optionally filtered by category
- * Supports ?category=<id|name|slug> and ?featured=true
+ * Supports ?category=<id|name> and ?featured=true
  */
 exports.getAllProducts = async (req, res) => {
     try {
@@ -59,7 +59,8 @@ exports.getAllProducts = async (req, res) => {
             let categoryId = category;
             if (!mongoose.Types.ObjectId.isValid(category)) {
                 const cat = await Category.findOne({
-                    $or: [{ name: category }, { _id: category }],
+                    name: category,
+                    ...Category.typeFilter('shop'),
                     isActive: true
                 });
                 if (cat) {
@@ -99,7 +100,7 @@ exports.getAllProducts = async (req, res) => {
  */
 exports.getShopCategories = async (req, res) => {
     try {
-        const categories = await Category.find({ isActive: true })
+        const categories = await Category.find({ isActive: true, ...Category.typeFilter('shop') })
             .sort({ displayOrder: 1, name: 1 });
 
         const categoriesWithCounts = await Promise.all(categories.map(async (cat) => {
@@ -209,7 +210,7 @@ exports.createProduct = async (req, res) => {
             return res.status(400).json({ success: false, error: 'Weight must be 0 or more.' });
         }
 
-        const categoryDoc = await Category.findById(category);
+        const categoryDoc = await Category.findOne({ _id: category, ...Category.typeFilter('shop') });
         if (!categoryDoc) {
             if (req.file) deleteImageFile(`/uploads/${req.file.filename}`);
             return res.status(400).json({ success: false, error: 'Invalid category. Please select a valid category.' });
@@ -314,7 +315,7 @@ exports.updateProduct = async (req, res) => {
         if (displayOrder !== undefined) updateData.displayOrder = Number(displayOrder);
 
         if (category) {
-            const categoryDoc = await Category.findById(category);
+            const categoryDoc = await Category.findOne({ _id: category, ...Category.typeFilter('shop') });
             if (!categoryDoc) {
                 if (req.file) deleteImageFile(`/uploads/${req.file.filename}`);
                 return res.status(400).json({ success: false, error: 'Invalid category. Please select a valid category.' });

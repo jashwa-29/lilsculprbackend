@@ -44,8 +44,8 @@ router.post('/upload-image', protect, upload.single('image'), workshopController
 router.get('/active', workshopController.getActive);
 router.get('/', workshopController.getAll);
 router.get('/:id', workshopController.getById);
-router.post('/', workshopController.create);
-router.put('/:id', workshopController.update);
-router.delete('/:id', workshopController.remove);
+router.post('/', protect, workshopController.create);
+router.put('/:id', protect, workshopController.update);
+router.delete('/:id', protect, workshopController.remove);
 
 module.exports = router;

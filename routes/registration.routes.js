@@ -1,6 +1,7 @@
 // registration.routes.js - Updated version with offline registration
 const express = require("express");
 const router = express.Router();
+const { protect } = require('../middleware/auth.middleware');
 
 const upload = require("../middleware/upload");
 const {
@@ -22,7 +23,10 @@ const {
   hardDeleteRegistration
 } = require("../controllers/registration.controller");
 
-// ========== PUBLIC ROUTES ==========
+// ========== ONLINE REGISTRATION (LEGACY) ==========
+
+// Every route in this file is admin only.
+router.use(protect);
 
 // Step 1: Validate registration before payment
 router.post("/validate", upload.single("childPhoto"), validateRegistration);

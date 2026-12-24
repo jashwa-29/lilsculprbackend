@@ -24,10 +24,11 @@ async function migrate() {
         const categoryDocs = {};
         let order = 1;
         for (const cat of defaultCategories) {
-            let existing = await Category.findOne({ name: cat.name });
+            let existing = await Category.findOne({ name: cat.name, ...Category.typeFilter('gallery') });
             if (!existing) {
                 existing = await Category.create({
                     name: cat.name,
+                    type: 'gallery',
                     icon: cat.icon,
                     displayOrder: order++
                 });

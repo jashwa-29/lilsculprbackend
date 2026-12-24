@@ -17,7 +17,7 @@ const deleteImageFile = (imageUrl) => {
 
 // ─── Get category counts ──────────────────────────────────────────────
 async function getCategoryCounts() {
-    const categories = await Category.find({ isActive: true });
+    const categories = await Category.find({ isActive: true, ...Category.typeFilter('gallery') });
     const counts = {};
     for (const cat of categories) {
         counts[cat._id.toString()] = await GalleryItem.countDocuments({ 
@@ -49,6 +49,7 @@ exports.getAllGalleryItems = async (req, res) => {
             if (!mongoose.Types.ObjectId.isValid(category)) {
                 const cat = await Category.findOne({ 
                     name: category,
+                    ...Category.typeFilter('gallery'),
                     isActive: true 
                 });
                 if (cat) {
@@ -96,7 +97,7 @@ exports.getAllGalleryItems = async (req, res) => {
  */
 exports.getCategories = async (req, res) => {
     try {
-        const categories = await Category.find({ isActive: true })
+        const categories = await Category.find({ isActive: true, ...Category.typeFilter('gallery') })
             .sort({ displayOrder: 1, name: 1 });
         
         // Get counts for each category
@@ -173,7 +174,7 @@ exports.createGalleryItem = async (req, res) => {
         }
 
         // Validate category
-        const categoryDoc = await Category.findById(category);
+        const categoryDoc = await Category.findOne({ _id: category, ...Category.typeFilter('gallery') });
         if (!categoryDoc) {
             // Clean up uploaded file
             const filePath = path.join(__dirname, '../uploads/', req.file.filename);
@@ -257,7 +258,7 @@ exports.updateGalleryItem = async (req, res) => {
 
         // Validate and update category if provided
         if (category) {
-            const categoryDoc = await Category.findById(category);
+            const categoryDoc = await Category.findOne({ _id: category, ...Category.typeFilter('gallery') });
             if (!categoryDoc) {
                 if (req.file) {
                     const filePath = path.join(__dirname, '../uploads/', req.file.filename);

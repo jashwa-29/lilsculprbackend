@@ -5,6 +5,7 @@ const CompensationRecord = require('../models/CompensationRecord.model');
 const CompensationToken = require('../models/CompensationToken.model');
 const Batch = require('../models/Batch.model');
 const Config = require('../models/config.model');
+const { signPortalToken } = require('../middleware/portalAuth.middleware');
 
 // Login parent using Enrollment ID and Contact Number
 exports.login = async (req, res) => {
@@ -26,7 +27,7 @@ exports.login = async (req, res) => {
       return res.status(401).json({ success: false, error: 'Invalid Enrollment ID or Contact Number' });
     }
 
-    res.json({ success: true, studentId: student._id });
+    res.json({ success: true, studentId: student._id, token: signPortalToken(student._id) });
   } catch (error) {
     console.error('Portal Login Error:', error);
     res.status(500).json({ success: false, error: 'Login failed' });

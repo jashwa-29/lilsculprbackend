@@ -929,7 +929,7 @@ exports.verifyPayment = async (req, res) => {
         }
         console.log('✅ Signature verified successfully');
 
-        // Save the signature but do NOT mark the registration as paid.
+        // Record the payment but do NOT mark the registration as paid.
         // The Razorpay webhook (payment.captured) is the single source of truth.
         await SpecialCourse.findOneAndUpdate(
             { registrationId, status: 'pending_payment' },
@@ -938,7 +938,6 @@ exports.verifyPayment = async (req, res) => {
                     status: 'payment_confirming',
                     'payment.razorpay_payment_id': razorpay_payment_id,
                     'payment.razorpay_order_id': razorpay_order_id || registration.payment?.razorpay_order_id,
-                    'payment.razorpay_signature': razorpay_signature || '',
                     'payment.status': 'authorized',
                 },
             }
@@ -1067,9 +1066,8 @@ exports.getRegistration = async (req, res) => {
         const safeData = {
             registrationId: registration.registrationId,
             carnivalName: registration.carnivalName,
-            parentName: registration.parentName,
-            childName: registration.childName,
-            childAge: registration.childAge,
+            // No names or contact details: registration IDs are sequential and this
+            // route is public (the payment page polls it for the status).
             selectedBatch: registration.selectedBatch,
             batchTime: registration.batchTime,
             selectedDate: registration.selectedDate,
@@ -1085,8 +1083,6 @@ exports.getRegistration = async (req, res) => {
                 month: 'short',
                 year: 'numeric'
             }) : null,
-            email: registration.email,
-            phone: registration.phone,
             status: registration.status,
             payment_status: registration.payment_status,
             payment: registration.payment ? {
@@ -1738,7 +1734,7 @@ exports.getAllRegistrations = async (req, res) => {
     
     // Get paginated data
     const registrations = await SpecialCourse.find(query)
-      .select('-__v -ip_address -user_agent -source -webhook_data')
+      .select('-__v -ip_address -user_agent -source -webhook_data -payment.razorpay_signature')
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(parseInt(limit))

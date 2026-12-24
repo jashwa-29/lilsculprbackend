@@ -51,6 +51,24 @@ exports.getAllBatches = async (req, res) => {
       };
     });
 
+    // Public callers only get the regular batches with a seat count: the list
+    // keeps its length (the enrolment form counts it) but holds no student data.
+    if (!req.admin) {
+      const publicBatches = batches.map(b => ({
+        _id: b._id,
+        type: b.type,
+        dayId: b.dayId,
+        time: b.time,
+        capacity: b.capacity,
+        status: b.status,
+        isFlexi: false,
+        enrolledStudents: b.enrolledStudents.map(() => null),
+        enrolledCount: b.enrolledStudents.length,
+        displayName: `${b.dayId} · ${b.time}`
+      }));
+      return res.json({ success: true, batches: publicBatches });
+    }
+
     // Format regular batches uniformly
     const formattedRegularBatches = batches.map(batch => ({
       _id: batch._id,

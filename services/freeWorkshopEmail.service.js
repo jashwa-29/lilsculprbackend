@@ -310,7 +310,7 @@ const sendAdminNotificationEmail = async (data, slotsRemaining) => {
             <div class="footer">
                 <p>
                     This is an automated notification from the Lil Sculpr backend.<br>
-                    <a href="https://backend.lilsculpr.com/api/free-workshop">View All Registrations →</a>
+                    <a href="https://www.lilsculpr.com/free-workshop-data.html">View All Registrations →</a>
                 </p>
             </div>
         </div>

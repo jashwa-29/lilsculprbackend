@@ -1,6 +1,10 @@
 const express = require('express');
 const router = express.Router();
+const { protect } = require('../middleware/auth.middleware');
 const birthdayController = require('../controllers/birthday.controller');
+
+// Every route in this file is admin only.
+router.use(protect);
 
 // Sync birthdays
 router.post('/sync', birthdayController.syncBirthdays);

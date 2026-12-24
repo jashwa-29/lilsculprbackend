@@ -36,8 +36,6 @@ exports.handle = async (eventType, payment) => {
     const amountRupees = payment.amount / 100;
     const paidAt = new Date();
 
-    // Preserve the signature captured by the client-side verify call
-    const existingSignature = registration.payment?.razorpay_signature || '';
     const existingOrderId = registration.payment?.razorpay_order_id || '';
 
     const updatedRegistration = await SpecialCourse.findOneAndUpdate(
@@ -56,7 +54,6 @@ exports.handle = async (eventType, payment) => {
           payment: {
             razorpay_payment_id: payment.id,
             razorpay_order_id: payment.order_id || existingOrderId,
-            razorpay_signature: existingSignature,
             amount: amountRupees,
             currency: payment.currency || 'INR',
             status: 'paid',

@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const {
   generateAndUpload,
+  republishBlogs,
   deleteBlogFiles,
   normalizeBlog
 } = require('../services/blogPageGenerator.service');
@@ -361,6 +362,91 @@ exports.remove = async (req, res) => {
       ftpDelete: ftpResult
     });
   } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ─── Re-upload (restore) published pages ───────────────────────────────────
+
+// Recent posts for the footer widget, using one query for a whole batch:
+// take the top 3 and drop the post itself → same result as getRecentPosts.
+const recentPostsPicker = async () => {
+  const top = await Blog.find({ status: 'published' })
+    .sort({ isFeatured: -1, publishedAt: -1 })
+    .limit(3)
+    .select('title slug pageUrl coverImage author category tags blocks metaTitle metaDescription status displayOrder views design publishedAt')
+    .lean()
+    .catch(() => []);
+  return (id) => top.filter((p) => String(p._id) !== String(id)).slice(0, 2);
+};
+
+/**
+ * POST /api/blogs/admin/republish-all
+ * Rebuilds the page of EVERY published blog from the database and uploads
+ * them all to the live site (one FTP session). Drafts are not touched.
+ */
+exports.republishAll = async (req, res) => {
+  try {
+    const blogs = await Blog.find({ status: 'published' }).sort({ publishedAt: -1 });
+    if (blogs.length === 0) {
+      return res.json({ success: true, message: 'No published blogs to re-upload', total: 0, uploaded: [], failed: [] });
+    }
+
+    const recentFor = await recentPostsPicker();
+    const result = await republishBlogs(blogs.map((blog) => ({ blog, extras: { recentPosts: recentFor(blog._id) } })));
+
+    // Store the page name on records that never had one
+    for (const item of result.built) {
+      const blog = blogs.find((b) => String(b._id) === item.id);
+      if (blog && blog.pageUrl !== item.pageUrl) {
+        blog.pageUrl = item.pageUrl;
+        await blog.save();
+      }
+    }
+
+    const status = result.success ? 200 : 502;
+    res.status(status).json({
+      success: result.success,
+      message: result.success
+        ? `Re-uploaded ${result.uploaded.length} of ${blogs.length} published blog page(s)`
+        : `Upload to the website failed: ${result.message || 'unknown FTP error'}`,
+      total: blogs.length,
+      uploaded: result.uploaded,
+      failed: result.failed
+    });
+  } catch (error) {
+    console.error('Republish all blogs error:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+/**
+ * POST /api/blogs/admin/:id/republish
+ * Rebuilds and re-uploads ONE published blog page.
+ */
+exports.republishOne = async (req, res) => {
+  try {
+    const blog = await Blog.findById(req.params.id);
+    if (!blog) return res.status(404).json({ success: false, message: 'Blog not found' });
+    if (blog.status !== 'published') {
+      return res.status(400).json({ success: false, message: 'Only published blogs can be re-uploaded' });
+    }
+
+    const pageGeneration = await generateAndUpload(blog, { recentPosts: await getRecentPosts(blog._id) });
+    if (pageGeneration.pageFileName && blog.pageUrl !== pageGeneration.pageFileName) {
+      blog.pageUrl = pageGeneration.pageFileName;
+      await blog.save();
+    }
+
+    res.status(pageGeneration.success ? 200 : 502).json({
+      success: !!pageGeneration.success,
+      message: pageGeneration.success
+        ? `Re-uploaded ${pageGeneration.pageFileName}`
+        : `Upload to the website failed: ${pageGeneration.message || 'unknown FTP error'}`,
+      pageGeneration
+    });
+  } catch (error) {
+    console.error('Republish blog error:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };

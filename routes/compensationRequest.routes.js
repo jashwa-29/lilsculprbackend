@@ -2,10 +2,11 @@ const express = require('express');
 const router = express.Router();
 const compensationRequestController = require('../controllers/compensationRequest.controller');
 const { protect } = require('../middleware/auth.middleware');
+const { protectParent } = require('../middleware/portalAuth.middleware');
 
-// Public route (for parent portal)
-router.post('/', compensationRequestController.createRequest);
-router.get('/student/:studentId', compensationRequestController.getStudentRequests);
+// Parent portal routes (parent token, own child only)
+router.post('/', protectParent((req) => req.body?.studentId), compensationRequestController.createRequest);
+router.get('/student/:studentId', protectParent((req) => req.params.studentId), compensationRequestController.getStudentRequests);
 
 // Protected routes (admin only)
 router.get('/', protect, compensationRequestController.getAllRequests);
