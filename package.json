@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "nodemon server.js",
-    "test": "node --test --test-force-exit --test-timeout=30000 test/routeAuth.test.js test/blogRepublish.test.js test/categoryTypes.test.js"
+    "test": "node --test --test-force-exit --test-timeout=30000 test/routeAuth.test.js test/blogRepublish.test.js test/categoryTypes.test.js test/blogEditor.test.js"
   },
   "keywords": [],
   "author": "",

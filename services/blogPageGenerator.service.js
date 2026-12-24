@@ -80,6 +80,17 @@ const normalizeBlog = (blog) => {
   };
 };
 
+// Reading time from the actual words in the article (about 200 words a minute)
+const readMinutes = (blocks) => {
+  const words = (Array.isArray(blocks) ? blocks : [])
+    .flatMap((b) => [
+      b.text, ...(b.items || []), ...(b.takeawayItems || []),
+      ...(b.benefitCards || []).flatMap((c) => [c.title, c.text])
+    ])
+    .join(' ').split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 200));
+};
+
 const formatDate = (date) =>
   date.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -93,7 +104,11 @@ const renderParagraph = (block, design) => {
     block.bold ? 'font-weight:700' : '',
     block.italic ? 'font-style:italic' : ''
   ].filter(Boolean).join(';');
-  return `<p${styles ? ` style="${styles}"` : ''}>${escapeHtml(block.text)}</p>`;
+  const attr = styles ? ` style="${escapeHtml(styles)}"` : '';
+  // A blank line starts a new paragraph, a single line break stays a line break
+  return String(block.text || '').split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean)
+    .map((t) => `<p${attr}>${escapeHtml(t).replace(/\r?\n/g, '<br>')}</p>`)
+    .join('\n');
 };
 
 const renderHeading = (block, design) => {
@@ -245,7 +260,7 @@ const pageStyles = (design) => `
       font-family: 'Catamaran', sans-serif; font-size: 15.5px; color: #333; line-height: 1.6;
     }
     .key-takeaways-list li::before {
-      content: '\\f058'; font-family: 'Font Awesome 5 Free'; font-weight: 900;
+      content: '\\f058'; font-family: 'Font Awesome 6 Pro'; font-weight: 900;
       position: absolute; left: 0; top: 2px; color: #ff6b00; font-size: 16px;
     }
 
@@ -259,6 +274,41 @@ const pageStyles = (design) => `
     .article-body-content h3 {
       font-family: 'Baloo 2', cursive; font-size: 22px; font-weight: 700; color: #034395;
       margin: 28px 0 14px; line-height: 1.35;
+    }
+
+    .article-body-content h4 {
+      font-family: 'Baloo 2', cursive; font-size: 19px; font-weight: 700; color: #1a1a2e;
+      margin: 24px 0 12px; line-height: 1.4;
+    }
+    .article-body-content > ul, .article-body-content > ol { margin: 0 0 24px; padding-left: 24px; }
+    .article-body-content > ul { list-style: disc; }
+    .article-body-content > ol { list-style: decimal; }
+    .article-body-content > ul li, .article-body-content > ol li, .blog-inner-list li {
+      font-family: 'Catamaran', sans-serif; font-size: 17px; color: #444; line-height: 1.7; margin-bottom: 8px;
+    }
+    /* Longer selectors on purpose: style.css has older .blog-inner-list rules */
+    .article-body-content .blog-inner-list {
+      background: #f7faff; border-left: 4px solid var(--list-accent, #034395); border-radius: 18px;
+      padding: 22px 26px; margin: 0 0 28px;
+    }
+    .article-body-content .blog-inner-list ul { list-style: none; padding: 0; margin: 0; }
+    .article-body-content .blog-inner-list li { position: relative; padding-left: 36px; margin-bottom: 10px; font-size: 17px; color: #444; }
+    .article-body-content .blog-inner-list li:last-child { margin-bottom: 0; }
+    .article-body-content .blog-inner-list li::before {
+      position: absolute; left: 0; top: 3px; width: 24px; height: 24px; line-height: 24px;
+      border-radius: 50%; text-align: center; color: #fff; background: var(--list-accent, #034395);
+      font-family: 'Font Awesome 6 Pro'; font-weight: 900; font-size: 12px;
+    }
+    .article-body-content .blog-list-check li::before { content: '\\f00c'; }
+    .article-body-content .blog-list-arrow li::before { content: '\\f061'; }
+    .article-body-content .blog-inner-list ol { list-style: none; padding: 0; margin: 0; counter-reset: blog-item; }
+    .article-body-content .blog-inner-list ol li { counter-increment: blog-item; }
+    .article-body-content .blog-inner-list ol li::before { content: counter(blog-item); }
+    .blog-figure { margin: 32px 0; }
+    .blog-figure img { max-width: 100%; height: auto; }
+    .article-body-content hr.blog-divider {
+      border: 0; height: 2px; margin: 36px 0; opacity: 1;
+      background: linear-gradient(90deg, transparent, #ff6b00, transparent) !important;
     }
 
     .benefit-grid {
@@ -401,7 +451,7 @@ const generateHtml = (blog, extras = {}) => {
   const metaParts = [];
   if (design.showAuthor) metaParts.push(`<div class="article-meta-item"><img src="assets/img/blog/author-1.webp" alt="${escapeHtml(b.author)}" class="meta-avatar"><span>By ${escapeHtml(b.author)}</span></div>`);
   if (design.showDate) metaParts.push(`<div class="article-meta-item"><i class="fas fa-calendar-alt"></i><span>${formatDate(b.publishedAt)}</span></div>`);
-  metaParts.push(`<div class="article-meta-item"><i class="fas fa-clock"></i><span>5 min read</span></div>`);
+  metaParts.push(`<div class="article-meta-item"><i class="fas fa-clock"></i><span>${readMinutes(b.blocks)} min read</span></div>`);
   if (design.showCategory && b.category) {
     metaParts.push(`<div class="article-meta-item"><i class="fas fa-folder-open"></i><span>${escapeHtml(b.category)}</span></div>`);
   }
@@ -410,11 +460,12 @@ const generateHtml = (blog, extras = {}) => {
     ? b.blocks.map((block) => renderBlock(block, design)).join('\n')
     : (b.excerpt ? `<p>${escapeHtml(b.excerpt)}</p>` : '');
 
-  const tagCloud = b.tags.length
-    ? b.tags.map((t) => `<a href="#" class="tag-pill">${escapeHtml(t)}</a>`).join('\n                  ')
-    : `<a href="#" class="tag-pill">Fine Motor Skills</a>\n                  <a href="#" class="tag-pill">Creativity</a>\n                  <a href="#" class="tag-pill">Child Development</a>`;
+  const tagCloud = b.tags
+    .map((t) => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('\n                  ');
 
   const shareUrl = `https://www.lilsculpr.com/${b.pageUrl}`;
+  // Facebook and WhatsApp need a full address to show the picture
+  const shareImage = b.coverImage || 'https://www.lilsculpr.com/assets/img/blog/blog-1.webp';
 
   const recentPostHtml = recentPosts.slice(0, 3).map((p) => {
     const np = normalizeBlog(p);
@@ -452,13 +503,13 @@ const generateHtml = (blog, extras = {}) => {
     <meta property="og:title" content="${escapeHtml(b.title)}" />
     <meta property="og:description" content="${escapeHtml(b.metaDescription)}" />
     <meta property="og:url" content="${shareUrl}" />
-    <meta property="og:image" content="${escapeHtml(b.coverImage || 'assets/img/blog/blog-1.webp')}" />
+    <meta property="og:image" content="${escapeHtml(shareImage)}" />
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:title" content="${escapeHtml(b.title)}" />
     <meta property="twitter:description" content="${escapeHtml(b.metaDescription)}" />
-    <meta property="twitter:image" content="${escapeHtml(b.coverImage || 'assets/img/blog/blog-1.webp')}" />
+    <meta property="twitter:image" content="${escapeHtml(shareImage)}" />
     <link rel="canonical" href="${shareUrl}" />
 
     <!-- Google Tag Manager -->
@@ -591,8 +642,8 @@ ${pageStyles(design)}
                 <!-- Tags and Share Row -->
                 <div class="tags-share-bar">
                   <div>
-                    <span style="font-family:'Baloo 2',cursive;font-size:15px;font-weight:700;color:#333;margin-right:8px;">Tags:</span>
-                    ${tagCloud}
+                    ${tagCloud ? `<span style="font-family:'Baloo 2',cursive;font-size:15px;font-weight:700;color:#333;margin-right:8px;">Tags:</span>
+                    ${tagCloud}` : ''}
                   </div>
                   <div style="display:flex;align-items:center;gap:8px;">
                     <span style="font-family:'Baloo 2',cursive;font-size:15px;font-weight:700;color:#333;margin-right:4px;">Share:</span>
@@ -607,7 +658,7 @@ ${pageStyles(design)}
                   <img src="assets/img/blog/author-1.webp" alt="Author" class="author-img">
                   <div>
                     <div class="author-name">${escapeHtml(b.author)}</div>
-                    <div class="author-title">${escapeHtml(b.authorRole || 'Child Development Specialist & Lead Instructor')}</div>
+                    ${b.authorRole ? `<div class="author-title">${escapeHtml(b.authorRole)}</div>` : ''}
                     <p class="author-bio">
                       Sharing knowledge and stories from Lil Sculpr Clay Modeling Academy.
                     </p>
@@ -669,6 +720,14 @@ ${pageStyles(design)}
     <script src="assets/js/jquery-3.5.0.min.js"></script>
     <script src="assets/js/bootstrap.min.js"></script>
     <script src="assets/js/slick.min.js"></script>
+    <script src="assets/js/jquery.magnific-popup.min.js"></script>
+    <script src="assets/js/imagesloaded.pkgd.min.js"></script>
+    <script src="assets/js/isotope.pkgd.min.js"></script>
+    <script src="assets/js/jquery-ui.min.js"></script>
+    <script src="assets/js/jquery.counterup.min.js"></script>
+    <script src="assets/js/parallax.min.js"></script>
+    <script src="assets/js/vscustom-carousel.min.js"></script>
+    <script src="assets/js/wow.min.js"></script>
     <script src="assets/js/main.min.js"></script>
   </body>
 </html>
@@ -791,6 +850,7 @@ const deleteBlogFiles = async (blog) => {
 
 module.exports = {
   normalizeBlog,
+  readMinutes,
   generateHtml,
   generateAndUpload,
   republishBlogs,

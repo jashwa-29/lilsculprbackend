@@ -46,6 +46,7 @@ router.use(protect);
 
 router.post('/admin/upload-image', upload.single('image'), blogController.uploadImage);
 router.get('/admin/all', blogController.getAll);
+router.post('/admin/preview', blogController.preview);
 router.post('/admin', blogController.create);
 router.post('/admin/republish-all', blogController.republishAll);
 router.post('/admin/:id/republish', blogController.republishOne);

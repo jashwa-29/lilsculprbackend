@@ -2,7 +2,9 @@ const Blog = require('../models/Blog.model');
 const fs = require('fs');
 const path = require('path');
 const {
+  generateHtml,
   generateAndUpload,
+  readMinutes,
   republishBlogs,
   deleteBlogFiles,
   normalizeBlog
@@ -33,9 +35,34 @@ const slugify = (str) => String(str || '')
   .replace(/[^a-z0-9]+/g, '-')
   .replace(/^-+|-+$/g, '');
 
+// Hand-made pages of the website. A blog must never use these names, because
+// publishing it would overwrite the real page.
+const RESERVED_SLUGS = new Set([
+  'index', 'about', 'account', 'advanced-sculpture-course', 'awards',
+  'best-clay-modelling-academies-in-india', 'blog', 'blog-details', 'cart',
+  'ceramic-sculpting-course', 'checkout', 'class-details', 'classes',
+  'clay-birthday-workshops', 'clay-business-masterclass',
+  'clay-classes-for-children-with-adhd-autism-chennai',
+  'clay-modelling-activities-for-kids', 'contact', 'courses', 'enroll',
+  'entrepreneurship', 'error', 'failed', 'fee-payment', 'footer',
+  'free-workshop-data', 'free-workshop-register', 'gallery',
+  'home-decor-clay-crafts', 'kids-clay-modelling-course-levels-1-to-12',
+  'miniature-food-sculpting-class', 'mixed-media-sculpting',
+  'mural-making-workshop', 'order-success', 'parent-child-clay-day',
+  'parents-portal', 'polymer-clay-jewellery-class', 'privacy-policy',
+  'register', 'resin-art-and-clay-fusion', 'return-refund-policy',
+  'seasonal-clay-camps', 'shop', 'spinning-wheel', 'success',
+  'terms-and-conditions', 'terracotta-wheel-throwing-class',
+  'why-clay-modelling-is-important-for-kids',
+  'why-lil-sculptr-is-the-best-clay-modelling-academy-for-kids',
+  'work-shops', 'workshops'
+]);
+const isReserved = (slug) => RESERVED_SLUGS.has(slug) || slug.endsWith('-register');
+
 // Build a unique slug — appends -2, -3 ... when a collision is found
 const buildUniqueSlug = async (baseSlug, excludeId) => {
   let slug = slugify(baseSlug) || 'blog-post';
+  if (isReserved(slug)) slug = `${slug}-blog`;
   let candidate = slug;
   let counter = 2;
   // eslint-disable-next-line no-await-in-loop
@@ -90,23 +117,23 @@ const sanitizeDesign = (design) => {
   const d = design && typeof design === 'object' ? design : {};
   return {
     cardStyle: d.cardStyle || 'default',
-    themeColor: d.themeColor || '#9c29b2',
+    themeColor: d.themeColor || '#034395',
     backgroundColor: d.backgroundColor || '#ffffff',
-    textColor: d.textColor || '#2d3748',
-    excerptColor: d.excerptColor || '#6b7280',
-    metaColor: d.metaColor || '#9c29b2',
-    buttonColor: d.buttonColor || '#9c29b2',
+    textColor: d.textColor || '#1a1a2e',
+    excerptColor: d.excerptColor || '#666666',
+    metaColor: d.metaColor || '#8a8a8a',
+    buttonColor: d.buttonColor || '#034395',
     buttonTextColor: d.buttonTextColor || '#ffffff',
     buttonText: d.buttonText || 'Read More',
-    buttonStyle: d.buttonStyle || 'solid',
+    buttonStyle: d.buttonStyle || 'pill',
     borderRadius: Number(d.borderRadius ?? 20),
-    cardPadding: Number(d.cardPadding ?? 30),
+    cardPadding: Number(d.cardPadding ?? 24),
     shadow: d.shadow !== false,
     hoverEffect: d.hoverEffect || 'lift',
-    imageHeight: Number(d.imageHeight ?? 240),
+    imageHeight: Number(d.imageHeight ?? 220),
     showImage: d.showImage !== false,
     showDate: d.showDate !== false,
-    showAuthor: !!d.showAuthor,
+    showAuthor: d.showAuthor !== false,
     showCategory: d.showCategory !== false,
     showBadge: !!d.showBadge,
     badgeText: d.badgeText || 'New',
@@ -156,14 +183,16 @@ exports.getPublished = async (req, res) => {
     if (category) filter.category = category;
 
     let query = Blog.find(filter)
-      .select('-blocks')
       .sort({ isFeatured: -1, displayOrder: 1, publishedAt: -1 });
 
     const lim = parseInt(limit, 10);
     if (lim > 0) query = query.limit(lim);
 
     const blogs = await query.lean();
-    res.json({ success: true, data: blogs });
+    res.json({
+      success: true,
+      data: blogs.map(({ blocks, ...blog }) => ({ ...blog, readMinutes: readMinutes(blocks) }))
+    });
   } catch (error) {
     console.error('Get published blogs error:', error);
     res.status(500).json({ success: false, message: error.message });
@@ -218,6 +247,23 @@ exports.uploadImage = async (req, res) => {
     const imageUrl = buildAbsoluteImageUrl(req, req.file.filename);
     res.json({ success: true, data: { imageUrl } });
   } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+/** POST /api/blogs/admin/preview — the article page as HTML; saves nothing */
+exports.preview = async (req, res) => {
+  try {
+    const body = req.body || {};
+    const html = generateHtml({
+      ...body,
+      tags: sanitizeTags(body.tags),
+      blocks: sanitizeBlocks(body.blocks),
+      design: sanitizeDesign(body.design)
+    }, { recentPosts: await getRecentPosts(body._id) });
+    res.json({ success: true, data: { html } });
+  } catch (error) {
+    console.error('Preview blog error:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
