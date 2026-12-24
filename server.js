@@ -132,6 +132,15 @@ const connectDB = async () => {
     const seedWorkshops = require('./seed/seedWorkshops');
     await seedWorkshops();
 
+    // Label older categories as shop or gallery (deletes nothing)
+    try {
+      const { separateCategories } = require('./scripts/separateCategories');
+      const labelled = await separateCategories({ apply: true });
+      console.log(`Categories labelled on startup: ${labelled}`);
+    } catch (catErr) {
+      console.warn('Category labelling skipped:', catErr.message);
+    }
+
     // ═══ AUTO-BILLING: Ensure every active student has a fee record for the current month ═══
     try {
       const { ensureMonthlyFeeRecords } = require('./services/syncFeeStatus.service');
